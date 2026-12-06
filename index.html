@@ -238,6 +238,15 @@ th{color:var(--mute);font-weight:500;font-size:13px}
 .dlg{position:fixed;inset:0;z-index:40;background:rgba(60,40,50,.45);display:grid;place-items:center;padding:20px}.dlg[hidden]{display:none}
 .dlg .gbox{gap:10px}.dlg h3{margin:0;font-size:22px;color:var(--ink)}.dlg p{margin:0;color:var(--mute)}.dlg input{width:100%}.dlg .row{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 #shareOut textarea{width:100%;margin-top:10px;font:inherit;font-size:13px;border:2px solid var(--rule);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);min-height:96px}
+.av{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font:700 21px var(--jp,system-ui);flex:none;box-shadow:0 2px 0 rgb(0 0 0/.15)}
+.av.sm{width:30px;height:30px;font-size:16px;vertical-align:middle;margin-right:6px}.av.big{width:84px;height:84px;font-size:44px}
+.mechip{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border:2px solid var(--rule);border-radius:999px;background:var(--paper);text-decoration:none;color:var(--ink);font:400 17px var(--cute);box-shadow:0 3px 0 var(--rule)}
+.mechip .av{width:32px;height:32px;font-size:17px}.mechip[hidden]{display:none}
+.profile{display:flex;gap:16px;align-items:center}.profile h2{font-size:26px}.profile .bio{margin:6px 0 0;font-size:15px}
+.pform{display:grid;gap:14px}.pform label,.pform .fl{display:grid;gap:6px;font-weight:700;font-size:15px}.pform input{width:100%}.pform .btn{justify-self:start;min-width:160px}
+.avpick{display:flex;flex-wrap:wrap;gap:8px}.avpick button{border:3px solid transparent;border-radius:50%;padding:2px;background:none;min-width:48px;min-height:48px;display:grid;place-items:center}
+.avpick button[aria-checked=true]{border-color:var(--ink)}.avpick .sw{width:38px;height:38px;border-radius:50%;display:block}
+.updbar{position:sticky;top:0;z-index:25;display:block;width:100%;border:0;background:var(--blue);color:#fff;font:400 17px var(--cute);padding:10px;min-height:44px}.updbar[hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;z-index:20;font-weight:700;max-width:90vw}
 .toast[hidden]{display:none}
 nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
@@ -247,8 +256,10 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
+<button class="updbar" type="button" id="updBar" hidden>새 버전이 나왔어요! 여기를 눌러 업데이트하기</button>
 <header class="top">
   <h1><span class="brand"><span id="niggyTop" aria-hidden="true"></span>니홍고 노트</span><small>히라가나·가타카나부터 여행·일상 표현까지, 하루 10분 일본어<span id="ver"></span></small></h1>
+  <a class="mechip" href="#me" id="meChip" hidden></a>
   <div class="stats" aria-label="학습 현황">
     <div><b id="stCourse">0</b>코스 도장 /20</div>
     <div><b id="stKana">0</b>외운 가나</div>
@@ -263,6 +274,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <a href="#words" data-v="words">단어 카드</a>
   <a href="#quiz" data-v="quiz">퀴즈</a>
   <a href="#stats" data-v="stats">기록·친구</a>
+  <a href="#me" data-v="me">내 정보</a>
 </nav>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle" hidden>
@@ -380,9 +392,30 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
       <div class="row"><input id="friendName" maxlength="16" placeholder="친구 아이디" aria-label="친구 아이디" autocomplete="off"><button class="btn blue" type="button" id="addFriend">친구 추가</button></div>
       <p class="note" style="margin:8px 0 0">내 <b>아이디</b>(닉네임 말고)를 친구에게 알려 주고, 친구 아이디를 추가하면 점수와 그래프를 같이 볼 수 있어요. 점수는 시험이 끝날 때마다 자동으로 올라가요.</p>
       <div id="rank"></div>
-      <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button class="btn sm" type="button" id="nickBtn" hidden>닉네임 바꾸기</button><button class="btn sm" type="button" id="logoutBtn" hidden>로그아웃</button></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><a class="btn sm" href="#me" id="nickBtn" hidden style="text-decoration:none;color:inherit">내 정보 · 프로필</a><button class="btn sm" type="button" id="logoutBtn" hidden>로그아웃</button></div>
     </div>
     <div class="card"><h2>테마별 기록</h2><div id="themeTable"></div></div>
+  </section>
+  <section class="view" id="v-me" aria-label="내 정보" hidden>
+    <div class="card" id="meOut" hidden><h2>내 정보</h2><p class="note">로그인하면 프로필을 꾸미고, 친구와 점수를 비교할 수 있어요.</p><button class="btn red" type="button" id="meLogin">로그인하기</button></div>
+    <div id="meIn" hidden>
+      <div class="card profile"><span id="meAv"></span><div style="min-width:0"><h2 id="meNick"></h2>
+        <div class="note">아이디 <b id="meId"></b> <button class="link" type="button" id="copyId">아이디 복사</button></div>
+        <p class="bio" id="meBio"></p><div class="note" id="meMeta"></div></div></div>
+      <form class="card pform" id="profForm" novalidate><h2>프로필 꾸미기</h2>
+        <label>닉네임 <small class="note">친구 목록과 그래프에 보이는 이름 · 1~12자</small><input id="pNick" maxlength="12" spellcheck="false"></label>
+        <label>한마디 <small class="note">친구 목록에 같이 보여요 · 30자까지</small><input id="pBio" maxlength="30" placeholder="예: 매일 10분씩!"></label>
+        <div class="fl" id="pKanaL">프로필 글자<div class="avpick" id="pKana" role="radiogroup" aria-labelledby="pKanaL"></div></div>
+        <div class="fl" id="pColL">프로필 색<div class="avpick" id="pCol" role="radiogroup" aria-labelledby="pColL"></div></div>
+        <p class="gerr" id="pErr" role="alert"></p><button class="btn red" type="submit" id="pSave">저장하기</button></form>
+      <form class="card pform" id="pwForm" novalidate><h2>비밀번호 바꾸기</h2>
+        <label>지금 비밀번호<input id="pwOld" type="password" autocomplete="current-password" maxlength="72"></label>
+        <label>새 비밀번호 <small class="note">4자 이상</small><input id="pwNew" type="password" autocomplete="new-password" maxlength="72"></label>
+        <label>새 비밀번호 확인<input id="pwNew2" type="password" autocomplete="new-password" maxlength="72"></label>
+        <p class="gerr" id="pwErr" role="alert"></p><button class="btn blue" type="submit" id="pwGo">비밀번호 바꾸기</button>
+        <p class="note" style="margin:0">바꾸면 다른 휴대폰·컴퓨터에서는 다시 로그인해야 해요.</p></form>
+      <div class="card"><h2>로그아웃</h2><p class="note">기록은 서버에 남아 있어서 다시 로그인하면 그대로 이어져요.</p><button class="btn" type="button" id="meLogout">로그아웃</button></div>
+    </div>
   </section>
 </main>
 
@@ -418,6 +451,10 @@ const CONF_S=['k','h','h','h','h','h','k','k','k','h','h','h','k','k'];
 /* 로그인한 사람마다 기록을 따로 저장 (같은 폰을 여러 명이 써도 안 섞임). 비밀번호는 저장하지 않고 로그인 토큰만 저장. */
 const AKEY='nihongo-auth',BASE_KEY='nihongo-note-v1',userKey=u=>BASE_KEY+':'+u.toLowerCase();
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AKEY)||'null');}catch(e){}
+const AVK=['あ','ね','こ','さ','く','ら','ほ','し','ゆ','き','ぽ','ん'],AVC=['#E0457B','#6F5BD9','#12907E','#C77A0A','#2F7BD0','#8B5E3C'];
+function av(a,cls=''){const [k,c]=String(a||'0-0').split('-').map(Number);return `<span class="av ${cls}" style="background:${AVC[c]||AVC[0]}" aria-hidden="true">${AVK[k]||AVK[0]}</span>`;}
+function meEntry(){return (S.board||[]).find(x=>x.me)||{};}
+function myAv(){return AUTH&&(AUTH.avatar||meEntry().avatar)||'0-0';}
 function myNick(){if(!AUTH)return '나';if(AUTH.nickname)return AUTH.nickname;const m=(S.board||[]).find(x=>x.me);return m&&m.nickname||AUTH.username;}
 function setAuth(a){AUTH=a;try{if(a)localStorage.setItem(AKEY,JSON.stringify(a));else localStorage.removeItem(AKEY);}catch(e){}}
 const freshState=()=>({kana:{},word:{},best:{},course:{},wrong:[],hist:[],pts100:1});
@@ -682,12 +719,13 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$(
 
 /* ---- 로그인·서버 (Supabase — 주소와 공개 키는 config.js) ---- */
 const SV=self.NN_SERVER||{},ONLINE=!!(SV.url&&SV.key);
-const ERR={taken:'이미 있는 아이디예요. 다른 아이디를 골라 주세요.',bad_username:'아이디는 영어·숫자·_ 3~16자로 만들어 주세요. (한글은 닉네임에 써 주세요)',bad_nickname:'닉네임은 1~12자로, < > 기호 없이 만들어 주세요.',bad_password:'비밀번호는 4자 이상이어야 해요.',
+const ERR={taken:'이미 있는 아이디예요. 다른 아이디를 골라 주세요.',bad_username:'아이디는 영어·숫자·_ 3~16자로 만들어 주세요. (한글은 닉네임에 써 주세요)',bad_nickname:'닉네임은 1~12자로, < > 기호 없이 만들어 주세요.',bad_bio:'한마디는 30자까지, < > 기호 없이 적어 주세요.',bad_avatar:'프로필 글자와 색을 다시 골라 주세요.',bad_old_pw:'지금 비밀번호가 맞지 않아요.',network:'인터넷 연결을 확인해 주세요.',bad_password:'비밀번호는 4자 이상이어야 해요.',
   bad_login:'아이디나 비밀번호가 맞지 않아요.',locked:'비밀번호를 여러 번 틀려서 5분 동안 잠겼어요. 잠시 후 다시 해 주세요.',no_user:'그런 아이디가 없어요. 철자를 확인해 주세요.',
   self:'내 아이디예요!',too_many:'친구는 50명까지 추가할 수 있어요.',login_required:'로그인이 만료됐어요. 다시 로그인해 주세요.',network:'인터넷 연결을 확인해 주세요.'};
 async function rpc(fn,args){let r;
-  try{r=await fetch(`${SV.url.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',headers:Object.assign({apikey:SV.key,'Content-Type':'application/json'},/^eyJ/.test(SV.key)?{Authorization:'Bearer '+SV.key}:{}),body:JSON.stringify(args)});}
-  catch(e){throw new Error('network');}
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+  try{r=await fetch(`${SV.url.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{signal:ac.signal,method:'POST',headers:Object.assign({apikey:SV.key,'Content-Type':'application/json'},/^eyJ/.test(SV.key)?{Authorization:'Bearer '+SV.key}:{}),body:JSON.stringify(args)});}
+  catch(e){throw new Error('network');}finally{clearTimeout(tm);}
   const j=await r.json().catch(()=>null);
   if(!r.ok){const m=(j&&j.message)||'';const k=Object.keys(ERR).find(x=>m.includes(x))||'server';if(k==='login_required'&&fn!=='nn_logout')expire();throw new Error(k);}
   if(j&&j.error)throw new Error(j.error);return j;}
@@ -704,8 +742,8 @@ async function sync(){if(!ONLINE||!AUTH||syncing)return;syncing=true;
     let todo=S.hist.filter(h=>!h.up);
     while(todo.length){todo.forEach(h=>{if(!h.c)h.c=newId();});const part=todo.slice(0,300);
       await rpc('nn_submit',{p_token:AUTH.token,p_rows:part.map(h=>({c:h.c,d:h.d,t:h.t,s:h.s}))});part.forEach(h=>h.up=1);save();todo=todo.slice(300);}
-    S.board=await rpc('nn_board',{p_token:AUTH.token,p_days:30})||[];{const m=S.board.find(x=>x.me);if(m&&m.nickname&&m.nickname!==AUTH.nickname)setAuth({...AUTH,nickname:m.nickname});}lastSync=new Date();save();
-  }catch(e){}finally{syncing=false;if(!$('#v-stats').hidden)drawStats();}}
+    S.board=await rpc('nn_board',{p_token:AUTH.token,p_days:30})||[];{const m=S.board.find(x=>x.me);if(m&&m.nickname&&(m.nickname!==AUTH.nickname||m.avatar!==AUTH.avatar||m.bio!==AUTH.bio))setAuth({...AUTH,nickname:m.nickname,avatar:m.avatar||'0-0',bio:m.bio||''});drawChip();}lastSync=new Date();save();
+  }catch(e){}finally{syncing=false;if(!$('#v-stats').hidden)drawStats();if(!$('#v-me').hidden&&!meDirty)drawMe();}}
 /* 로그인 화면 */
 let gmode='login';
 function showGate(msg){if(!ONLINE)return;$('#gate').hidden=false;document.body.style.overflow='hidden';$('#gErr').textContent=msg||'';setGmode(gmode);setTimeout(()=>$('#gUser').focus(),60);}
@@ -736,14 +774,46 @@ function ask({title,msg='',ok='확인',input=null,check=null}){return new Promis
   $('#dlgNo').onclick=()=>done(null);d.onclick=e=>{if(e.target===d)done(null);};
   $('#dlgF').onsubmit=async e=>{e.preventDefault();const v=input==null?true:I.value.trim();if(check){const bad=await check(v);if(bad){E.textContent=bad;return;}}done(v);};
   document.addEventListener('keydown',key);d.hidden=false;setTimeout(()=>(input==null?$('#dlgOk'):I).focus(),30);});}
-$('#nickBtn').onclick=async()=>{if(!AUTH)return;let saved=null;
-  const v=await ask({title:'닉네임 바꾸기',msg:'친구 목록과 그래프에 보이는 이름이에요. 로그인 아이디는 그대로예요.',ok:'바꾸기',input:myNick(),
-    check:async v=>{if(!v||v.length>12||/[<>]/.test(v))return ERR.bad_nickname;try{saved=await rpc('nn_set_nickname',{p_token:AUTH.token,p_nickname:v});}catch(e){return errText(e);}}});
-  if(v==null||saved==null)return;setAuth({...AUTH,nickname:saved});toast(`닉네임을 "${saved}"(으)로 바꿨어요!`);drawRank();if(typeof drawChart==='function')drawChart();sync();};
-$('#logoutBtn').onclick=async()=>{if(!await ask({title:'로그아웃할까요?',msg:'기록은 서버에 남아 있어서 다시 로그인하면 이어져요.',ok:'로그아웃'}))return;
-  await sync();try{await rpc('nn_logout',{p_token:AUTH.token});}catch(e){}LEAVING=true;setAuth(null);location.reload();};
+/* 내 정보 */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let meDirty=false,pick=[0,0];
+function drawChip(){const c=$('#meChip');c.hidden=!AUTH;if(AUTH)c.innerHTML=`${av(myAv())}<span>${esc(myNick())}</span>`;}
+function drawPick(){$('#pKana').innerHTML=AVK.map((k,i)=>`<button type="button" role="radio" aria-checked="${pick[0]===i}" aria-label="${k}" data-k="${i}">${av(i+'-'+pick[1])}</button>`).join('');
+  $('#pCol').innerHTML=AVC.map((c,i)=>`<button type="button" role="radio" aria-checked="${pick[1]===i}" aria-label="색 ${i+1}" data-c="${i}"><span class="sw" style="background:${c}"></span></button>`).join('');
+  $('#meAv').innerHTML=av(pick.join('-'),'big');}
+function drawMe(){$('#meOut').hidden=!!AUTH||!ONLINE;$('#meIn').hidden=!AUTH;if(!ONLINE&&!AUTH){$('#meOut').hidden=false;$('#meLogin').hidden=true;}
+  if(!AUTH)return;meDirty=false;pick=myAv().split('-').map(Number);drawPick();
+  const me=meEntry();$('#meNick').textContent=myNick();$('#meId').textContent=AUTH.username;
+  $('#meBio').textContent=AUTH.bio||me.bio||'';$('#meBio').hidden=!$('#meBio').textContent;
+  $('#meMeta').textContent=`시험 ${me.count??S.hist.length}번 · 친구 ${friendList().length}명`;
+  $('#pNick').value=myNick();$('#pBio').value=AUTH.bio||me.bio||'';$('#pErr').textContent='';}
+$('#pKana').onclick=e=>{const b=e.target.closest('[data-k]');if(b){pick[0]=+b.dataset.k;meDirty=true;drawPick();}};
+$('#pCol').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pick[1]=+b.dataset.c;meDirty=true;drawPick();}};
+$('#pNick').oninput=$('#pBio').oninput=()=>meDirty=true;
+$('#meLogin').onclick=()=>{sessionStorage.removeItem('nn-skip');showGate();};
+$('#profForm').onsubmit=async e=>{e.preventDefault();if(!AUTH)return;const er=t=>$('#pErr').textContent=t,nk=$('#pNick').value.trim(),bio=$('#pBio').value.trim();
+  if(!nk||nk.length>12||/[<>]/.test(nk))return er(ERR.bad_nickname);if(bio.length>30||/[<>]/.test(bio))return er(ERR.bad_bio);
+  const go=$('#pSave');go.disabled=true;er('');
+  try{const r=await rpc('nn_set_profile',{p_token:AUTH.token,p_nickname:nk,p_avatar:pick.join('-'),p_bio:bio});
+    setAuth({...AUTH,nickname:r.nickname,avatar:r.avatar,bio:r.bio});const m=meEntry();Object.assign(m,{nickname:r.nickname,avatar:r.avatar,bio:r.bio});
+    toast('프로필을 저장했어요!');drawChip();drawMe();sync();}catch(x){er(errText(x));}finally{go.disabled=false;}};
+$('#pwForm').onsubmit=async e=>{e.preventDefault();if(!AUTH)return;const er=t=>$('#pwErr').textContent=t,o=$('#pwOld').value,n=$('#pwNew').value;
+  if(!o)return er('지금 비밀번호를 적어 주세요.');if(n.length<4)return er(ERR.bad_password);if(n!==$('#pwNew2').value)return er('새 비밀번호 확인이 서로 달라요.');
+  const go=$('#pwGo');go.disabled=true;er('');
+  try{await rpc('nn_change_password',{p_token:AUTH.token,p_old:o,p_new:n});$('#pwForm').reset();toast('비밀번호를 바꿨어요!');}catch(x){er(errText(x));}finally{go.disabled=false;}};
+$('#copyId').onclick=async()=>{const id=AUTH&&AUTH.username;if(!id)return;
+  try{await navigator.clipboard.writeText(id);toast('아이디를 복사했어요. 친구에게 보내 주세요!');}
+  catch(e){await ask({title:'내 아이디',msg:'아래 글자를 길게 눌러 복사해 주세요.',ok:'닫기',input:id});}};
+// 로그아웃: 인터넷이 느려도 몇 초 안에 끝나도록 (서버 정리는 기다리다 안 되면 건너뜀)
+async function logout(){if(!AUTH)return;if(!await ask({title:'로그아웃할까요?',msg:'기록은 서버에 남아 있어서 다시 로그인하면 그대로 이어져요.',ok:'로그아웃'}))return;
+  const t=AUTH.token;toast('로그아웃하는 중…');
+  await Promise.race([sync(),wait(4000)]);
+  await Promise.race([rpc('nn_logout',{p_token:t}).catch(()=>{}),wait(2500)]);
+  LEAVING=true;setAuth(null);sessionStorage.removeItem('nn-skip');
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}location.reload();}
+$('#logoutBtn').onclick=$('#meLogout').onclick=logout;
 /* 친구 */
-const friendList=()=>(S.board||[]).filter(x=>!x.me).map(x=>[x.username,{n:x.nickname||x.username,b:x.best||{},d:x.days||[],c:x.count||0,ts:x.last||''}]);
+const friendList=()=>(S.board||[]).filter(x=>!x.me).map(x=>[x.username,{n:x.nickname||x.username,av:x.avatar,bio:x.bio||'',b:x.best||{},d:x.days||[],c:x.count||0,ts:x.last||''}]);
 $('#addFriend').onclick=async()=>{const u=$('#friendName').value.trim();if(!u)return $('#friendName').focus();
   if(!AUTH)return showGate('친구를 추가하려면 로그인해 주세요.');
   try{const name=await rpc('nn_add_friend',{p_token:AUTH.token,p_username:u});$('#friendName').value='';toast(`${name}님을 친구로 추가했어요!`);await sync();}
@@ -757,11 +827,11 @@ function drawFriendCard(){
     left?`아직 서버에 안 올라간 점수 ${left}개 · 인터넷이 연결되면 자동으로 올라가요.`:`점수가 서버에 저장됐어요${lastSync?` · ${pad(lastSync.getHours())}:${pad(lastSync.getMinutes())} 기준`:''}.`;
   $('#logoutBtn').hidden=$('#nickBtn').hidden=!AUTH;}
 function drawRank(){const d7=lastDays(7);drawFriendCard();
-  const rows=[{me:1,n:myNick(),a:avgOf(daily(S.hist,null),d7),c:S.hist.length,ts:today()},...friendList().map(([id,f])=>({id,n:f.n,a:avgOf(Object.fromEntries(f.d),d7),c:f.c,ts:f.ts}))];
+  const rows=[{me:1,n:myNick(),av:myAv(),bio:AUTH&&AUTH.bio||'',a:avgOf(daily(S.hist,null),d7),c:S.hist.length,ts:today()},...friendList().map(([id,f])=>({id,n:f.n,av:f.av,bio:f.bio,a:avgOf(Object.fromEntries(f.d),d7),c:f.c,ts:f.ts}))];
   rows.sort((x,y)=>(y.a??-1)-(x.a??-1));
   const colOf=id=>{const i=friendList().findIndex(([k])=>k===id);return i>=0&&i<4?`var(--s${i+2})`:'var(--rule)';};
   $('#rank').innerHTML=`<h3>최근 7일 평균 순위</h3>`+(rows.length<2?'<p class="note">아직 친구가 없어요. 내 아이디를 친구에게 알려 주고, 친구 아이디를 위에 적어 추가해 보세요.</p>':'')+
-    rows.map((r,i)=>`<div class="rk${r.me?' me':''}"><span class="no">${i+1}</span><div><b><span class="dot" style="background:${r.me?'var(--s1)':colOf(r.id)}"></span>${esc(r.n)}${r.me?' (나)':''}${r.id?`<span class="uid">@${esc(r.id)}</span>`:''}</b><div class="note">시험 ${r.c}번${r.me?'':r.ts?` · 마지막 공부 ${String(r.ts).slice(5,10).replace('-','/')}`:''}</div></div>
+    rows.map((r,i)=>`<div class="rk${r.me?' me':''}"><span class="no">${i+1}</span><div><b>${AUTH?av(r.av,'sm'):''}<span class="dot" style="background:${r.me?'var(--s1)':colOf(r.id)}"></span>${esc(r.n)}${r.me?' (나)':''}${r.id?`<span class="uid">@${esc(r.id)}</span>`:''}</b><div class="note">시험 ${r.c}번${r.me?'':r.ts?` · 마지막 공부 ${String(r.ts).slice(5,10).replace('-','/')}`:''}${r.bio?` · “${esc(r.bio)}”`:''}</div></div>
       <span class="sc">${r.a==null?'–':r.a+'점'}</span>${r.me?'<span></span>':`<button class="x" type="button" data-del="${esc(r.id)}" aria-label="${esc(r.n)} 삭제">삭제</button>`}</div>`).join('');}
 $('#rank').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b||!AUTH)return;const u=b.dataset.del;
   const fn=(friendList().find(([k])=>k===u)||[,{n:u}])[1].n;if(!await ask({title:'친구 삭제',msg:`${fn}(@${u})님을 친구 목록에서 지울까요?`,ok:'삭제'}))return;
@@ -780,19 +850,27 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textar
     else if(r&&e.key==='Enter'&&e.target===document.body){e.preventDefault();next();}}});
 
 /* ---- 화면 전환 (#course #kana #words #quiz) ---- */
-const VIEWS=['course','kana','words','quiz','stats'];
+const VIEWS=['course','kana','words','quiz','stats','me'];
 function route(){
   const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'course';
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  if(v==='course')drawCourse();if(v==='quiz')drawQuiz();if(v==='kana')focusK(cur,false);if(v==='words')drawCard();if(v==='stats')drawStats();}
+  if(v==='course')drawCourse();if(v==='quiz')drawQuiz();if(v==='kana')focusK(cur,false);if(v==='words')drawCard();if(v==='stats')drawStats();if(v==='me')drawMe();}
 window.addEventListener('hashchange',route);
 stats();route();
 $('#gNiggy').innerHTML=niggy();
 {const hi=sessionStorage.getItem('nn-hello');if(hi){sessionStorage.removeItem('nn-hello');toast(hi);}}
 if(ONLINE&&!AUTH&&!sessionStorage.getItem('nn-skip'))showGate();
+drawChip();
 if(AUTH)sync();
 addEventListener('online',()=>sync());
+// 앱을 켜 둔 채로 새 버전이 나오면 알려 줌 (안드로이드 앱은 화면을 그대로 들고 있을 때가 있어서)
+async function checkUpdate(){if(location.protocol!=='https:'||/claude/.test(location.hostname))return;
+  try{const t=await(await fetch('data.js?u='+Date.now(),{cache:'no-store'})).text();const m=/"version":"([^"]+)"/.exec(t);
+    if(m&&m[1]!==D.version)$('#updBar').hidden=false;}catch(e){}}
+$('#updBar').onclick=()=>location.reload();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();if(AUTH)sync();}});
+setTimeout(checkUpdate,3000);
 
 /* ---- 버전 표시 + 오프라인 캐시 (공개 주소에서 열 때만) ---- */
 $('#ver').textContent=' · 버전 '+D.version;
