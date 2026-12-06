@@ -198,6 +198,38 @@ nav a[aria-current=page]{background:var(--red);border-color:var(--red);color:#ff
 .chat .niggy{width:78px;height:78px}
 .bubble{position:relative;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:10px 14px;font-family:var(--cute);font-size:18px;max-width:30ch;text-align:left}
 .bubble::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:var(--paper);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+/* 기록·친구 */
+:root{--s1:light-dark(#E0457B,#E8628E);--s2:light-dark(#6F5BD9,#8F7DF0);--s3:light-dark(#12907E,#1FA892);--s4:light-dark(#C77A0A,#C98A1E);--s5:light-dark(#2F7BD0,#4A93E6)}
+.card{background:var(--paper);border:2px solid var(--rule);border-radius:22px;padding:16px 18px;box-shadow:0 3px 0 var(--rule);margin-bottom:18px}
+.card h2{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--paper);border:2px solid var(--rule);border-radius:20px;padding:12px 14px;box-shadow:0 3px 0 var(--rule)}
+.tile b{display:block;font:400 30px/1.1 var(--cute);color:var(--ink)}.tile span{font-size:13px;color:var(--mute)}
+select,input{font:inherit;color:inherit;background:var(--paper);border:2px solid var(--rule);border-radius:14px;padding:9px 12px;min-height:44px}
+input{flex:1 1 200px}
+select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:4px;border-radius:2px;display:inline-block}
+.chart{position:relative;min-height:240px;touch-action:pan-y}
+.chart svg{display:block;overflow:visible}
+.chart .ax{font:12px var(--kr);fill:var(--mute)}.chart .lab{font:13px var(--kr);fill:var(--ink)}
+.ctip{position:absolute;pointer-events:none;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;box-shadow:0 4px 12px rgb(0 0 0/.12);min-width:120px}
+.ctip div{display:flex;align-items:center;gap:6px;justify-content:space-between}.ctip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.empty-chart{display:grid;place-items:center;min-height:200px;text-align:center;color:var(--mute)}
+.tbl summary{cursor:pointer;color:var(--blue);font-weight:700;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;font-size:13px}
+.twrap{overflow-x:auto}
+.rk{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--rule)}
+.rk .no{font:400 20px var(--cute);width:28px;text-align:center;color:var(--mute)}.rk.me{background:var(--red-soft);border-radius:14px}
+.rk b{font-family:var(--cute);font-weight:400;font-size:18px}.rk .sc{font:400 22px var(--cute);color:var(--red)}
+.rk .x{border:0;background:none;color:var(--mute);min-height:36px;padding:0 8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+#shareOut textarea{width:100%;margin-top:10px;font:inherit;font-size:13px;border:2px solid var(--rule);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);min-height:96px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;z-index:20;font-weight:700;max-width:90vw}
+.toast[hidden]{display:none}
 nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 @media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.stats>div{padding:6px 4px;text-align:center;font-size:11px}
   .niggy{width:54px;height:54px}nav a{padding:8px 14px;font-size:16px}}
@@ -220,7 +252,9 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <a href="#kana" data-v="kana">50음표</a>
   <a href="#words" data-v="words">단어 카드</a>
   <a href="#quiz" data-v="quiz">퀴즈</a>
+  <a href="#stats" data-v="stats">기록·친구</a>
 </nav>
+<div class="toast" id="toast" role="status" hidden></div>
 <main>
   <div class="vhelp" id="voiceHelp" role="status" hidden>
     <div><strong>발음이 안 나오나요?</strong> <span id="vhWhy"></span>
@@ -237,7 +271,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <section class="view" id="v-course" aria-label="학습 코스">
     <div class="row" style="justify-content:space-between">
       <div class="seg" role="group" aria-label="문자 종류"><button type="button" data-sc="h" aria-pressed="true">히라가나 코스</button><button type="button" data-sc="k" aria-pressed="false">가타카나 코스</button></div>
-      <span class="note">한 단계씩: 설명 읽기 → 글자 눌러 듣기 → 단계 퀴즈 8/10 이상이면 도장</span>
+      <span class="note">한 단계씩: 설명 읽기 → 글자 눌러 듣기 → 단계 시험 80점 이상이면 도장</span>
     </div>
     <div class="course-wrap">
       <div class="steps" id="steps"></div>
@@ -291,6 +325,28 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <section class="view" id="v-quiz" aria-label="퀴즈" hidden>
     <div id="quiz"></div>
   </section>
+
+  <section class="view" id="v-stats" aria-label="기록과 친구" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2>날짜별 점수</h2>
+        <div class="row"><select id="chTheme" aria-label="볼 테마"></select>
+          <div class="seg" role="group" aria-label="기간" id="chRange"><button type="button" data-r="7" aria-pressed="false">7일</button><button type="button" data-r="14" aria-pressed="true">14일</button><button type="button" data-r="30" aria-pressed="false">30일</button></div></div></div>
+      <p class="note" id="chNote" style="margin:4px 0 8px"></p>
+      <div class="legend" id="chLegend"></div>
+      <div class="chart" id="chart"></div>
+      <details class="tbl"><summary>표로 보기</summary><div id="chTable"></div></details>
+    </div>
+    <div class="card">
+      <h2>친구랑 점수 비교</h2>
+      <p class="note" style="margin:2px 0 12px">공유하기를 누르면 내 점수가 담긴 링크가 만들어져요. 카톡으로 보내면 친구가 링크를 열거나, 아래 칸에 붙여 넣어 내 점수를 볼 수 있어요. 친구도 똑같이 보내 주면 서로 비교돼요. 점수가 바뀌면 다시 공유해 주세요.</p>
+      <div class="row"><input id="myName" maxlength="12" placeholder="내 별명 (예: 지수)" aria-label="내 별명"><button class="btn red" type="button" id="shareBtn">내 점수 공유하기</button></div>
+      <div id="shareOut"></div>
+      <div class="row" style="margin-top:12px"><input id="friendCode" placeholder="친구가 보낸 링크나 메시지 붙여 넣기" aria-label="친구 코드"><button class="btn blue" type="button" id="addFriend">친구 추가</button></div>
+      <div id="rank"></div>
+    </div>
+    <div class="card"><h2>테마별 기록</h2><div id="themeTable"></div></div>
+  </section>
 </main>
 
 <script src="data.js"></script>
@@ -324,10 +380,17 @@ const CONF_S=['k','h','h','h','h','h','k','k','k','h','h','h','k','k'];
 const KEY='nihongo-note-v1';let S={kana:{},word:{},best:{},course:{},wrong:[]};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
 if(!Array.isArray(S.wrong))S.wrong=[];if(!S.course||typeof S.course!=='object')S.course={};
+if(!Array.isArray(S.hist))S.hist=[];if(!S.friends||typeof S.friends!=='object')S.friends={};
+if(!S.me)S.me={id:Math.random().toString(36).slice(2,10),name:''};
+/* 예전 버전은 10문제 만점(/10)으로 저장 → 100점 만점으로 바꿈 */
+if(!S.pts100){for(const o of [S.best,S.course])for(const k in o)if(o[k]<=10)o[k]*=10;S.pts100=1;}
+const pad=n=>String(n).padStart(2,'0');
+const dayStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dayStr(new Date());
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}stats();};
 function stats(){const n=o=>Object.keys(o).filter(k=>o[k]).length;
   $('#stKana').textContent=n(S.kana);$('#stWord').textContent=n(S.word);
-  $('#stCourse').textContent=Object.keys(S.course).filter(k=>S.course[k]>=8).length;$('#stWrong').textContent=S.wrong.length;}
+  $('#stCourse').textContent=Object.keys(S.course).filter(k=>S.course[k]>=80).length;$('#stWrong').textContent=S.wrong.length;}
 
 /* ---- 발음: 녹음 파일 먼저, 없으면 브라우저 음성 ---- */
 let jaVoice=null;const hasTTS='speechSynthesis'in window;
@@ -356,7 +419,7 @@ function kcell(id,on){if(!id)return '<span class="k empty" aria-hidden="true"></
 
 /* ---- 학습 코스 ---- */
 const passKey=(n,s)=>n+s;
-const passed=(n,s)=>(S.course[passKey(n,s)]||0)>=8;
+const passed=(n,s)=>(S.course[passKey(n,s)]||0)>=80;
 let step=(D.course.find(c=>!passed(c.n,'h'))||D.course[0]).n;
 function drawCourse(){
   $('#steps').innerHTML=D.course.map(c=>`<button type="button" class="st${c.n===step?' on':''}" data-n="${c.n}" aria-current="${c.n===step?'step':'false'}">
@@ -370,8 +433,8 @@ function drawCourse(){
   else body=`<p class="goal">기본 ${kids(['basic']).length}자 · 탁음 ${kids(['dakuon']).length}자 · 요음 ${kids(['yoon']).length}자에서 골고루 나와요. 헷갈리면 <a href="#kana">50음표</a>에서 한 번 더 들어 보세요.</p>`;
   $('#lesson').innerHTML=`<div><span class="note">STEP ${c.n} / ${D.course.length} · ${SN[SC]}</span><h2>${esc(c.title)}</h2><p class="goal">${esc(c.goal)}</p></div>
     <ul class="tips">${(c.tips[SC]||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${body}
-    <div class="lquiz"><div><b>단계 퀴즈 · 10문제</b><p class="note">${best>=8?`통과했어요! 최고 ${best}/10`:best!=null?`최고 ${best}/10 · 8개 이상이면 도장`:'10문제 중 8개 이상 맞히면 도장을 받아요'}</p></div>
-      <button class="btn red" type="button" data-act="lq">퀴즈 풀기</button></div>
+    <div class="lquiz"><div><b>단계 시험 · ${NQ}문제 · 100점 만점</b><p class="note">${best>=80?`통과했어요! 최고 ${best}점`:best!=null?`최고 ${best}점 · 80점 이상이면 도장`:'80점 이상 받으면 도장을 받아요'}</p></div>
+      <button class="btn red" type="button" data-act="lq">시험 보기</button></div>
     <div class="row" style="justify-content:space-between">${c.n>1?`<button class="btn" type="button" data-go="-1">← 이전 단계</button>`:'<span></span>'}${c.n<D.course.length?`<button class="btn" type="button" data-go="1">다음 단계 →</button>`:''}</div>`;}
 $('#steps').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;step=+b.dataset.n;drawCourse();if(innerWidth<800)$('#lesson').scrollIntoView({behavior:'smooth'});};
 $('#lesson').onclick=e=>{const k=e.target.closest('[data-k]'),w=e.target.closest('[data-w]'),g=e.target.closest('[data-go]');
@@ -381,9 +444,9 @@ $('#lesson').onclick=e=>{const k=e.target.closest('[data-k]'),w=e.target.closest
   else if(e.target.closest('[data-act=lq]')){const t=courseTheme(step,SC);start(t,t.make());}};
 function courseTheme(n,s){const c=D.course[n-1];
   return {id:'course-'+n+s,course:{n,s},name:`STEP ${n} ${c.title}`+(c.words?'':` (${SN[s]})`),make(){
-    if(c.words){const p=wids(c.words);return fill(p,10).map(id=>({t:coin()?'kw2r':'w2m',id,pool:p}));}
+    if(c.words){const p=wids(c.words);return fill(p,NQ).map(id=>({t:coin()?'kw2r':'w2m',id,pool:p}));}
     const items=c.n<10?c.items:kids(['basic','dakuon','yoon']);
-    return fill(items,10).map(id=>({t:coin()?'k2r':'r2k',s,id,pool:c.n<10&&items.length>=4?items:null}));}};}
+    return fill(items,NQ).map(id=>({t:coin()?'k2r':'r2k',s,id,pool:c.n<10&&items.length>=4?items:null}));}};}
 
 /* ---- 50음표 ---- */
 let sec='basic',cur='a';
@@ -435,35 +498,36 @@ function mkQ(sp){const K=KIND[sp.t],B=K.k?KB:WB,a=B[sp.id],s=sp.s||'h',L=o=>K.la
 const parseKey=k=>{const [t,s,id]=k.split('|');return {t,s:s||undefined,id};};
 const validKey=k=>{const p=parseKey(k);return KIND[p.t]&&(KIND[p.t].k?KB:WB)[p.id];};
 S.wrong=S.wrong.filter(validKey);
+const NQ=20;
 function fill(arr,n){let out=[];while(out.length<n)out=out.concat(shuffle(arr));return out.slice(0,n);}
 
 /* ---- 퀴즈: 테마 ---- */
-const mixK=(gs,s)=>()=>fill(kids(gs),10).map(id=>({t:coin()?'k2r':'r2k',s:s||(coin()?'h':'k'),id}));
+const mixK=(gs,s)=>()=>fill(kids(gs),NQ).map(id=>({t:coin()?'k2r':'r2k',s:s||(coin()?'h':'k'),id}));
 const THEMES=[
- {id:'hb',grp:'글자 퀴즈',name:'히라가나 읽기',desc:'기본 46자 · 글자 보고 발음 고르기',make:()=>fill(kids(['basic']),10).map(id=>({t:'k2r',s:'h',id}))},
- {id:'kb',grp:'글자 퀴즈',name:'가타카나 읽기',desc:'기본 46자 · 글자 보고 발음 고르기',make:()=>fill(kids(['basic']),10).map(id=>({t:'k2r',s:'k',id}))},
- {id:'hr',grp:'글자 퀴즈',name:'소리 → 히라가나',desc:'발음 보고(듣고) 글자 고르기',make:()=>fill(kids(['basic']),10).map(id=>({t:'r2k',s:'h',id}))},
- {id:'kr',grp:'글자 퀴즈',name:'소리 → 가타카나',desc:'발음 보고(듣고) 글자 고르기',make:()=>fill(kids(['basic']),10).map(id=>({t:'r2k',s:'k',id}))},
- {id:'hk',grp:'글자 퀴즈',name:'히라가나 ↔ 가타카나',desc:'같은 소리 짝 찾기',make:()=>fill(kids(['basic','dakuon']),10).map(id=>({t:'h2k',s:coin()?'h':'k',id}))},
+ {id:'hb',grp:'글자 퀴즈',name:'히라가나 읽기',desc:'기본 46자 · 글자 보고 발음 고르기',make:()=>fill(kids(['basic']),NQ).map(id=>({t:'k2r',s:'h',id}))},
+ {id:'kb',grp:'글자 퀴즈',name:'가타카나 읽기',desc:'기본 46자 · 글자 보고 발음 고르기',make:()=>fill(kids(['basic']),NQ).map(id=>({t:'k2r',s:'k',id}))},
+ {id:'hr',grp:'글자 퀴즈',name:'소리 → 히라가나',desc:'발음 보고(듣고) 글자 고르기',make:()=>fill(kids(['basic']),NQ).map(id=>({t:'r2k',s:'h',id}))},
+ {id:'kr',grp:'글자 퀴즈',name:'소리 → 가타카나',desc:'발음 보고(듣고) 글자 고르기',make:()=>fill(kids(['basic']),NQ).map(id=>({t:'r2k',s:'k',id}))},
+ {id:'hk',grp:'글자 퀴즈',name:'히라가나 ↔ 가타카나',desc:'같은 소리 짝 찾기',make:()=>fill(kids(['basic','dakuon']),NQ).map(id=>({t:'h2k',s:coin()?'h':'k',id}))},
  {id:'dk',grp:'글자 퀴즈',name:'탁음·반탁음',desc:'が·ざ·だ·ば·ぱ행, 두 문자 섞어서',make:mixK(['dakuon'])},
  {id:'yo',grp:'글자 퀴즈',name:'요음',desc:'きゃ·しゅ·ちょ…, 두 문자 섞어서',make:mixK(['yoon'])},
- {id:'cf',grp:'글자 퀴즈',name:'헷갈리는 글자',desc:'シ·ツ·ソ·ン, ぬ·め, わ·ね·れ …',make:()=>fill(D.confuse.map((g,i)=>i),10).map(i=>{const g=D.confuse[i];return {t:'k2r',s:CONF_S[i],id:g[Math.random()*g.length|0],pool:g};})},
+ {id:'cf',grp:'글자 퀴즈',name:'헷갈리는 글자',desc:'シ·ツ·ソ·ン, ぬ·め, わ·ね·れ …',make:()=>fill(D.confuse.map((g,i)=>i),NQ).map(i=>{const g=D.confuse[i];return {t:'k2r',s:CONF_S[i],id:g[Math.random()*g.length|0],pool:g};})},
  {id:'allk',grp:'글자 퀴즈',name:'전체 글자 랜덤',desc:`${D.kana.length}자 × 두 문자 전부에서`,make:mixK(['basic','dakuon','yoon'])},
- {id:'lw',grp:'단어 퀴즈',name:'외래어 읽기',desc:'가타카나 단어 보고 발음 고르기',make:()=>fill(wids('loan'),10).map(id=>({t:'kw2r',id}))},
- ...D.cats.filter(c=>c.id!=='loan').map(c=>({id:'c-'+c.id,grp:'단어 퀴즈',name:c.name,desc:`${wids(c.id).length}단어 · 뜻 고르기 / 일본어 고르기`,make:()=>fill(wids(c.id),10).map(id=>({t:coin()?'w2m':'m2w',id}))})),
- {id:'listen',grp:'종합',name:'듣고 뜻 맞히기',desc:'글자 없이 소리만 듣고',make:()=>fill(wids(),10).map(id=>({t:'l2m',id}))},
- {id:'allw',grp:'종합',name:'전체 단어 랜덤',desc:`${D.words.length}단어에서 골고루`,make:()=>fill(wids(),10).map(id=>({t:['w2m','m2w','l2m'][Math.random()*3|0],id}))}];
-const WRONG_THEME={id:'wrong',name:'내 오답 노트',make:()=>S.wrong.slice(0,10).map(parseKey)};
+ {id:'lw',grp:'단어 퀴즈',name:'외래어 읽기',desc:'가타카나 단어 보고 발음 고르기',make:()=>fill(wids('loan'),NQ).map(id=>({t:'kw2r',id}))},
+ ...D.cats.filter(c=>c.id!=='loan').map(c=>({id:'c-'+c.id,grp:'단어 퀴즈',name:c.name,desc:`${wids(c.id).length}단어 · 뜻 고르기 / 일본어 고르기`,make:()=>fill(wids(c.id),NQ).map(id=>({t:coin()?'w2m':'m2w',id}))})),
+ {id:'listen',grp:'종합',name:'듣고 뜻 맞히기',desc:'글자 없이 소리만 듣고',make:()=>fill(wids(),NQ).map(id=>({t:'l2m',id}))},
+ {id:'allw',grp:'종합',name:'전체 단어 랜덤',desc:`${D.words.length}단어에서 골고루`,make:()=>fill(wids(),NQ).map(id=>({t:['w2m','m2w','l2m'][Math.random()*3|0],id}))}];
+const WRONG_THEME={id:'wrong',name:'내 오답 노트',make:()=>S.wrong.slice(0,NQ).map(parseKey)};
 
 /* ---- 퀴즈: 진행 ---- */
 let Q=null;
 function start(theme,specs,retry){if(!specs.length)return;Q={theme,qs:specs.map(mkQ),i:0,res:[],retry:!!retry,done:false};
   if(location.hash!=='#quiz')location.hash='quiz';else drawQuiz();scrollTo({top:0});}
 function drawThemes(){const el=$('#quiz');const grps=[...new Set(THEMES.map(t=>t.grp))];
-  el.innerHTML=`<h2 style="margin-top:0">테마별 퀴즈</h2><p class="note" style="margin:0 0 14px">한 번에 10문제. 모르면 <b>패스</b>하고, 끝나면 틀린 문제만 다시 풀 수 있어요.</p>
-   <div class="themes">${S.wrong.length?`<button type="button" class="theme wn" data-th="wrong"><b>내 오답 노트 · ${S.wrong.length}문제</b><small>틀리거나 패스한 문제가 모여 있어요. 맞히면 노트에서 빠져요. (최근 것부터 10개씩)</small></button>`:''}</div>
+  el.innerHTML=`<h2 style="margin-top:0">테마별 퀴즈</h2><p class="note" style="margin:0 0 14px">한 번에 <b>${NQ}문제 · 100점 만점</b>. 모든 문제에서 발음을 들을 수 있어요. 모르면 <b>패스</b>하고, 끝나면 틀린 문제만 다시 풀 수 있어요.</p>
+   <div class="themes">${S.wrong.length?`<button type="button" class="theme wn" data-th="wrong"><b>내 오답 노트 · ${S.wrong.length}문제</b><small>틀리거나 패스한 문제가 모여 있어요. 맞히면 노트에서 빠져요. (최근 것부터 ${NQ}개씩)</small></button>`:''}</div>
    ${grps.map(g=>`<h3>${esc(g)}</h3><div class="themes">${THEMES.filter(t=>t.grp===g).map(t=>{const b=S.best[t.id];
-     return `<button type="button" class="theme" data-th="${t.id}"><b>${esc(t.name)}</b><small>${esc(t.desc)}</small><span class="best${b==null?' none':''}">${b==null?'아직 안 풀었어요':'최고 '+b+'/10'}</span></button>`;}).join('')}</div>`).join('')}`;}
+     return `<button type="button" class="theme" data-th="${t.id}"><b>${esc(t.name)}</b><small>${esc(t.desc)}</small><span class="best${b==null?' none':''}">${b==null?'아직 안 풀었어요':'최고 '+b+'점'}</span></button>`;}).join('')}</div>`).join('')}`;}
 function drawQuiz(){if(!Q)return drawThemes();if(Q.done)return drawResult();
   const el=$('#quiz'),q=Q.qs[Q.i],n=Q.qs.length,r=Q.res[Q.i],ok=Q.res.filter(x=>x&&x.ok).length,ps=Q.res.filter(x=>x&&x.pass).length;
   const long=!q.jp&&q.big.length>7||q.jp&&q.big.length>5;
@@ -471,7 +535,7 @@ function drawQuiz(){if(!Q)return drawThemes();if(Q.done)return drawResult();
    <div class="qhead"><span>${Q.i+1} / ${n}</span><span>맞힘 ${ok} · 패스 ${ps}</span></div><div class="bar"><i style="width:${Q.i/n*100}%"></i></div>
    <div class="q"><div class="ask">${esc(q.ask)}</div>${q.K.listen?(r?`<div class="big jpf long">${esc(q.a.jp)}</div>`:''):`<div class="big${q.jp?' jpf':''}${long?' long':''}">${esc(q.big)}</div>`}
     ${q.sub?`<div class="sub">${esc(q.sub)}</div>`:''}
-    ${q.K.pre||r?`<div><button class="btn blue" type="button" data-act="hear">${q.K.listen?'다시 듣기':'발음 듣기'}</button></div>`:''}</div>
+    <div><button class="btn blue" type="button" data-act="hear">${q.K.listen?'다시 듣기':'발음 듣기'}</button></div></div>
    <div class="opts${q.K.jo?' jo':''}">${q.opts.map((o,i)=>`<button type="button" data-i="${i}" ${r?'disabled':''} class="${r?(o.ok?'right':r.pick===o.l?'wrong':''):''}">${esc(o.l)}</button>`).join('')}</div>
    <div class="qfoot">${r?'':`<button class="btn pass" type="button" data-act="pass">모르겠어요 · 패스</button>`}</div>
    <div class="fb" aria-live="polite">${r?(r.ok?`<span style="color:var(--ok)">정답!</span>`:`<span style="color:var(--red)">${r.pass?'패스':'아쉬워요'} · 정답은 ${esc(q.ans)}</span><span class="more">${esc(q.word)}</span><button class="btn red" type="button" data-act="next">${Q.i+1<n?'다음 문제 →':'결과 보기'}</button>`):''}</div></div>`;
@@ -483,20 +547,23 @@ function answer(i){const q=Q.qs[Q.i];if(Q.res[Q.i])return;const pass=i<0,ok=!pas
   drawQuiz();q.hear();
   if(ok){const at=Q.i,cur=Q;setTimeout(()=>{if(Q===cur&&Q.i===at)next();},900);}}
 function next(){if(!Q)return;Q.i++;if(Q.i>=Q.qs.length)finish();drawQuiz();}
-function finish(){Q.done=true;const sc=Q.res.filter(r=>r.ok).length,t=Q.theme;
+const points=(ok,n)=>Math.round(ok/n*100);
+function finish(){Q.done=true;const t=Q.theme,sc=points(Q.res.filter(r=>r.ok).length,Q.qs.length);
   if(!Q.retry&&t.id!=='wrong'){S.best[t.id]=Math.max(S.best[t.id]||0,sc);
+    S.hist.push({d:today(),t:t.id,s:sc});if(S.hist.length>3000)S.hist=S.hist.slice(-3000);
     if(t.course){const n=t.course.n,keys=D.course[n-1].words?[passKey(n,'h'),passKey(n,'k')]:[passKey(n,t.course.s)];
       keys.forEach(k=>S.course[k]=Math.max(S.course[k]||0,sc));}}
   save();drawCourse();}
 function drawResult(){const el=$('#quiz'),t=Q.theme,n=Q.qs.length,R=Q.res;
   const ok=R.filter(r=>r.ok).length,bad=R.filter(r=>!r.ok&&!r.pass).length,ps=R.filter(r=>r.pass).length;
   const miss=Q.qs.map((q,i)=>({q,r:R[i],i})).filter(x=>!x.r.ok);
-  const stamp=t.course&&!Q.retry&&ok>=8;
+  const pts=points(ok,n),stamp=t.course&&!Q.retry&&pts>=80,prev=!Q.retry&&t.id!=='wrong'?S.hist.filter(h=>h.t===t.id).slice(-2,-1)[0]:null;
   const msg=ok===n?'전부 맞혔어요! 다른 테마도 도전해 보세요.':ok>=n*.8?'잘했어요. 아래 틀린 문제만 한 번 더 확인해요.':ok>=n*.5?'반 넘게 맞혔어요. 틀린 문제를 다시 풀어 보세요.':'괜찮아요. 틀린 문제를 듣고 다시 풀면 금방 늘어요.';
   el.innerHTML=`<div class="quiz"><div class="result"><div class="note">${esc(t.name)}${Q.retry?' · 다시 풀기':''}</div>
-    ${stamp?`<div class="passmark">STEP ${t.course.n}<br>통과</div>`:''}<div class="score">${ok}/${n}</div>
+    ${stamp?`<div class="passmark">STEP ${t.course.n}<br>통과</div>`:''}<div class="score">${pts}<small style="font-size:28px">점</small></div>
+    <div class="note">${n}문제 중 ${ok}개 맞힘${prev?` · 지난번 ${prev.s}점 → ${pts>prev.s?'+'+(pts-prev.s)+'점 올랐어요!':pts===prev.s?'그대로':'-'+(prev.s-pts)+'점'}`:''}${!Q.retry&&t.id!=='wrong'?` · <a href="#stats">기록 보기</a>`:''}</div>
     <div class="tally"><span class="t-ok">맞힘 ${ok}</span><span class="t-bad">틀림 ${bad}</span><span class="t-pass">패스 ${ps}</span></div>
-    <div class="chat">${niggy(ok>=n*.8?'wow':ok>=n*.5?'':'cheer')}<p class="bubble" style="margin:4px 0">${msg}${t.course&&!stamp&&!Q.retry?' 8개 이상 맞히면 코스 도장을 받아요.':''}</p></div>
+    <div class="chat">${niggy(ok>=n*.8?'wow':ok>=n*.5?'':'cheer')}<p class="bubble" style="margin:4px 0">${msg}${t.course&&!stamp&&!Q.retry?' 80점 이상이면 코스 도장을 받아요.':''}</p></div>
     <div class="row" style="justify-content:center">${miss.length?`<button class="btn red" type="button" data-act="retry">틀린 문제 다시 풀기 (${miss.length})</button>`:''}
      <button class="btn" type="button" data-act="again">${t.id==='wrong'?'오답 노트 이어서 풀기':'같은 테마 새로 풀기'}</button>
      <button class="btn" type="button" data-act="quit">${t.course?'코스로 돌아가기':'테마 목록'}</button></div></div>
@@ -517,6 +584,98 @@ $('#quiz').addEventListener('click',e=>{const th=e.target.closest('[data-th]');
   else if(act==='again'){const t=Q.theme;start(t,t.make());}
   else if(act==='quit'){const c=Q&&Q.theme.course;Q=null;if(c){step=c.n;location.hash='course';}else drawQuiz();scrollTo({top:0});}});
 
+/* ---- 기록: 날짜별 점수 ---- */
+const HOME='https://jsh0803.github.io/nihongo-note/';
+function themeName(id){const t=THEMES.find(x=>x.id===id);if(t)return t.name;const m=/^course-(\d+)([hk])$/.exec(id);return m&&D.course[m[1]-1]?courseTheme(+m[1],m[2]).name:id;}
+function lastDays(n){const out=[],d=new Date();d.setHours(12);for(let i=n-1;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);out.push(dayStr(x));}return out;}
+function daily(hist,theme){const m={};for(const h of hist){if(theme&&h.t!==theme)continue;(m[h.d]=m[h.d]||[]).push(h.s);}
+  const out={};for(const k in m)out[k]=Math.round(m[k].reduce((a,b)=>a+b,0)/m[k].length);return out;}
+function avgOf(map,days){const v=days.map(d=>map[d]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;}
+function streak(){const set=new Set(S.hist.map(h=>h.d));let n=0;const d=new Date();if(!set.has(dayStr(d)))d.setDate(d.getDate()-1);
+  while(set.has(dayStr(d))){n++;d.setDate(d.getDate()-1);}return n;}
+const friendList=()=>Object.entries(S.friends).sort((a,b)=>a[1].added-b[1].added);
+let chRange=14;
+function series(theme){const me={name:(S.me.name||'나')+' (나)',col:'var(--s1)',map:daily(S.hist,theme||null)};
+  if(theme)return [me];
+  return [me,...friendList().slice(0,4).map(([id,f],i)=>({name:f.n,col:`var(--s${i+2})`,map:Object.fromEntries(f.d)}))];}
+function drawStats(){
+  const d7=lastDays(7),my=daily(S.hist,null),td=S.hist.filter(h=>h.d===today()).length,a7=avgOf(my,d7);
+  $('#tiles').innerHTML=[[td+'번','오늘 본 시험'],[streak()+'일','연속 공부'],[a7==null?'–':a7+'점','최근 7일 평균'],[S.hist.length+'번','지금까지 본 시험']]
+    .map(([b,s])=>`<div class="tile"><b>${b}</b><span>${s}</span></div>`).join('');
+  const used=[...new Set(S.hist.map(h=>h.t))];const sel=$('#chTheme'),cur=sel.value;
+  sel.innerHTML=`<option value="">전체 평균 (친구와 비교)</option>`+used.map(id=>`<option value="${esc(id)}">${esc(themeName(id))}</option>`).join('');
+  if(used.includes(cur))sel.value=cur;
+  $('#myName').value=S.me.name||'';
+  drawChart();drawRank();drawThemeTable();}
+function drawChart(){const theme=$('#chTheme').value,days=lastDays(chRange),ser=series(theme),el=$('#chart');
+  $('#chNote').textContent=theme?`${themeName(theme)} · 그날 본 시험의 평균 점수`:'그날 본 모든 시험의 평균 점수 (100점 만점)'+(ser.length>1?' · 친구는 마지막으로 공유한 날까지':'');
+  $('#chLegend').innerHTML=ser.length>1?ser.map(s=>`<span><i style="background:${s.col}"></i>${esc(s.name)}</span>`).join(''):'';
+  const any=ser.some(s=>days.some(d=>s.map[d]!=null));
+  $('#chTable').innerHTML=`<div class="twrap"><table><tr><th>날짜</th>${ser.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr>${days.slice().reverse().filter(d=>ser.some(s=>s.map[d]!=null)).map(d=>`<tr><td>${d.slice(5).replace('-','/')}</td>${ser.map(s=>`<td>${s.map[d]==null?'–':s.map[d]+'점'}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="9">기록이 없어요</td></tr>'}</table></div>`;
+  if(!any){el.innerHTML=`<div class="empty-chart"><div>${niggy()}<p>아직 이 기간에 본 시험이 없어요.<br>퀴즈 탭에서 시험을 보면 여기에 점수가 쌓여요.</p></div></div>`;return;}
+  const W=Math.max(280,el.clientWidth||600),H=250,direct=ser.length<=4,m={l:34,r:direct?Math.min(90,W*.22):14,t:14,b:28};
+  const X=i=>m.l+(days.length<2?0:i*(W-m.l-m.r)/(days.length-1)),Y=v=>m.t+(100-v)/100*(H-m.t-m.b);
+  let g='';for(let v=0;v<=100;v+=20)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1"/><text class="ax" x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const step=Math.ceil(days.length/(W<420?4:7));
+  days.forEach((d,i)=>{if((days.length-1-i)%step===0)g+=`<text class="ax" x="${X(i)}" y="${H-8}" text-anchor="middle">${+d.slice(5,7)}/${+d.slice(8)}</text>`;});
+  const labs=[];
+  for(const s of ser){let p='',on=false,last=null;days.forEach((d,i)=>{const v=s.map[d];if(v==null)return; /* 공부 안 한 날은 건너뛰고 이어 그림 */p+=(on?'L':'M')+X(i)+' '+Y(v);on=true;last=[i,v];});
+    g+=`<path d="${p}" fill="none" stroke="${s.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    days.forEach((d,i)=>{const v=s.map[d];if(v!=null)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s.col}" stroke="var(--paper)" stroke-width="2"/>`;});
+    if(direct&&last)labs.push({x:X(last[0])+8,y:Y(last[1])+4,t:s.name.replace(' (나)',''),v:last[1]});}
+  labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<15)labs[i].y=labs[i-1].y+15;
+  g+=labs.map(l=>`<text class="lab" x="${l.x}" y="${l.y}">${esc(l.t.length>6?l.t.slice(0,6)+'…':l.t)}</text>`).join('');
+  el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="날짜별 점수 그래프">${g}<line id="cx" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/><rect x="${m.l-10}" y="0" width="${W-m.l-m.r+20}" height="${H}" fill="transparent"/></svg><div class="ctip" hidden></div>`;
+  const svg=el.querySelector('svg'),tip=el.querySelector('.ctip'),cx=el.querySelector('#cx');
+  const move=e=>{const r=svg.getBoundingClientRect(),px=e.clientX-r.left;let i=Math.round((px-m.l)/((W-m.l-m.r)/Math.max(1,days.length-1)));i=Math.max(0,Math.min(days.length-1,i));
+    cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));cx.setAttribute('visibility','visible');const d=days[i];
+    tip.innerHTML=`<b>${+d.slice(5,7)}월 ${+d.slice(8)}일</b>`+ser.map(s=>`<div><span><i style="background:${s.col}"></i> ${esc(s.name)}</span><b>${s.map[d]==null?'–':s.map[d]+'점'}</b></div>`).join('');
+    tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.min(W-tw,Math.max(0,X(i)+(X(i)>W/2?-tw-12:12)))+'px';tip.style.top='8px';};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);
+  svg.addEventListener('pointerleave',()=>{tip.hidden=true;cx.setAttribute('visibility','hidden');});}
+$('#chTheme').onchange=drawChart;
+$('#chRange').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;chRange=+b.dataset.r;$('#chRange').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChart();};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('#v-stats').hidden)drawChart();},150);});
+
+/* ---- 친구: 링크로 점수 주고받기 (서버 없이, 링크 안에 점수가 들어 있음) ---- */
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+function myCode(){const d=lastDays(30),m=daily(S.hist,null);
+  return b64e(JSON.stringify({v:1,id:S.me.id,n:S.me.name||'친구',ts:today(),c:S.hist.length,b:S.best,d:d.filter(x=>m[x]!=null).map(x=>[x,m[x]])}));}
+function importFriend(code){let o;try{o=JSON.parse(b64d(code));}catch(e){return '링크를 읽을 수 없어요. 친구가 보낸 메시지를 전부 붙여 넣어 주세요.';}
+  if(!o||o.v!==1||typeof o.id!=='string')return '니홍고 노트 점수 링크가 아니에요.';
+  const id=o.id.replace(/[^a-z0-9]/g,'').slice(0,12);if(!id)return '링크를 읽을 수 없어요.';
+  if(id===S.me.id)return '내 점수 링크예요. 친구에게 보내 주세요!';
+  const b={};if(o.b&&typeof o.b==='object')for(const k of Object.keys(o.b).slice(0,80)){const v=Number(o.b[k]);if(/^(c-|course-)?[a-z0-9]{1,12}$/.test(k)&&v>=0&&v<=100)b[k]=Math.round(v);}
+  const d=(Array.isArray(o.d)?o.d:[]).slice(-60).filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number(x[1])>=0&&Number(x[1])<=100).map(x=>[x[0],Math.round(Number(x[1]))]);
+  const name=String(o.n||'친구').replace(/[\u0000-\u001f]/g,'').slice(0,12)||'친구',prev=S.friends[id];
+  S.friends[id]={n:name,ts:/^\d{4}-\d\d-\d\d$/.test(o.ts)?o.ts:'',c:Math.max(0,Math.min(1e5,o.c|0)),b,d,added:prev?prev.added:Date.now()};save();
+  return `${name}님 점수를 ${prev?'새로 고쳤어요':'친구 목록에 추가했어요'}!`;}
+function codeFrom(text){const m=/[#&?]f=([A-Za-z0-9_-]+)/.exec(text)||/^\s*([A-Za-z0-9_-]{24,})\s*$/.exec(text);return m?m[1]:null;}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3200);}
+$('#myName').onchange=()=>{S.me.name=$('#myName').value.trim().slice(0,12);save();drawStats();};
+$('#shareBtn').onclick=async()=>{S.me.name=$('#myName').value.trim().slice(0,12);save();
+  if(!S.me.name){$('#myName').focus();toast('친구가 알아볼 수 있게 별명을 먼저 적어 주세요.');return;}
+  const a7=avgOf(daily(S.hist,null),lastDays(7));
+  const text=`[니홍고 노트] ${S.me.name}의 일본어 점수\n최근 7일 평균 ${a7==null?'-':a7+'점'} · 시험 ${S.hist.length}번\n내 점수 보기: ${HOME}#f=${myCode()}`;
+  $('#shareOut').innerHTML=`<textarea readonly aria-label="공유할 메시지">${esc(text)}</textarea><p class="note">이 메시지를 카톡 등으로 친구에게 보내세요.</p>`;
+  let done=false;if(navigator.share){try{await navigator.share({title:'니홍고 노트 점수',text});done=true;}catch(e){}}
+  if(!done){try{await navigator.clipboard.writeText(text);toast('메시지를 복사했어요. 카톡에 붙여 넣어 보내세요!');}catch(e){const ta=$('#shareOut textarea');ta.focus();ta.select();toast('메시지를 길게 눌러 복사해 주세요.');}}};
+$('#addFriend').onclick=()=>{const c=codeFrom($('#friendCode').value);toast(c?importFriend(c):'링크를 찾지 못했어요. 친구가 보낸 메시지를 그대로 붙여 넣어 주세요.');if(c){$('#friendCode').value='';drawStats();}};
+function drawRank(){const d7=lastDays(7);
+  const rows=[{me:1,n:S.me.name||'나',a:avgOf(daily(S.hist,null),d7),c:S.hist.length,ts:today()},...friendList().map(([id,f])=>({id,n:f.n,a:avgOf(Object.fromEntries(f.d),d7),c:f.c,ts:f.ts}))];
+  rows.sort((x,y)=>(y.a??-1)-(x.a??-1));
+  const colOf=id=>{const i=friendList().findIndex(([k])=>k===id);return i>=0&&i<4?`var(--s${i+2})`:'var(--rule)';};
+  $('#rank').innerHTML=`<h3>최근 7일 평균 순위</h3>`+(rows.length<2?'<p class="note">아직 친구가 없어요. 친구에게 내 점수를 보내고, 친구 링크를 받아 추가해 보세요.</p>':'')+
+    rows.map((r,i)=>`<div class="rk${r.me?' me':''}"><span class="no">${i+1}</span><div><b><span class="dot" style="background:${r.me?'var(--s1)':colOf(r.id)}"></span>${esc(r.n)}${r.me?' (나)':''}</b><div class="note">시험 ${r.c}번${r.me?'':` · ${r.ts?r.ts.slice(5).replace('-','/')+' 공유':''}`}</div></div>
+      <span class="sc">${r.a==null?'–':r.a+'점'}</span>${r.me?'<span></span>':`<button class="x" type="button" data-del="${r.id}" aria-label="${esc(r.n)} 삭제">삭제</button>`}</div>`).join('');}
+$('#rank').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const f=S.friends[b.dataset.del];if(f&&confirm(`${f.n}님을 친구 목록에서 지울까요?`)){delete S.friends[b.dataset.del];save();drawStats();}};
+function drawThemeTable(){const fr=friendList().slice(0,4);const ids=[...new Set([...Object.keys(S.best),...fr.flatMap(([,f])=>Object.keys(f.b))])].filter(id=>!['k2r','r2k','w2m'].includes(id));
+  if(!ids.length){$('#themeTable').innerHTML='<p class="note">아직 본 시험이 없어요.</p>';return;}
+  const order=id=>{const i=THEMES.findIndex(t=>t.id===id);return i<0?100+id.length:i;};ids.sort((a,b)=>order(a)-order(b)||a.localeCompare(b));
+  $('#themeTable').innerHTML=`<div class="twrap"><table><tr><th>테마</th><th>내 최고</th><th>최근</th><th>횟수</th>${fr.map(([,f])=>`<th>${esc(f.n)}</th>`).join('')}</tr>
+    ${ids.map(id=>{const hs=S.hist.filter(h=>h.t===id);return `<tr><td>${esc(themeName(id))}</td><td>${S.best[id]!=null?S.best[id]+'점':'–'}</td><td>${hs.length?hs[hs.length-1].s+'점':'–'}</td><td>${hs.length}</td>${fr.map(([,f])=>`<td>${f.b[id]!=null?f.b[id]+'점':'–'}</td>`).join('')}</tr>`;}).join('')}</table></div>`;}
+
 /* ---- 키보드 ---- */
 document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(!$('#v-words').hidden){if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key===' '&&e.target===document.body){e.preventDefault();$('#flash').click();}}
@@ -525,11 +684,13 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textar
     else if(r&&e.key==='Enter'&&e.target===document.body){e.preventDefault();next();}}});
 
 /* ---- 화면 전환 (#course #kana #words #quiz) ---- */
-const VIEWS=['course','kana','words','quiz'];
-function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'course';
+const VIEWS=['course','kana','words','quiz','stats'];
+function route(){
+  if(location.hash.startsWith('#f=')){const msg=importFriend(location.hash.slice(3));history.replaceState(null,'','#stats');toast(msg);}
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'course';
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  if(v==='course')drawCourse();if(v==='quiz')drawQuiz();if(v==='kana')focusK(cur,false);if(v==='words')drawCard();}
+  if(v==='course')drawCourse();if(v==='quiz')drawQuiz();if(v==='kana')focusK(cur,false);if(v==='words')drawCard();if(v==='stats')drawStats();}
 window.addEventListener('hashchange',route);
 stats();route();
 
