@@ -6,7 +6,7 @@
 <title>니홍고 노트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
 /* VOICE: 친근한 공부 노트, 하루 10분.
    IDEA: 일본 원고지(겐코요시) 공책 — 칸 안에 글자, 맞히면 빨간 도장.
@@ -142,11 +142,71 @@ main{max-width:1100px;margin:0 auto;padding:24px max(5vw,16px) 64px}
 .vhelp[hidden]{display:none}
 @media(max-width:600px){.vhelp{flex-direction:column}.rv{grid-template-columns:minmax(0,1fr) auto}.rv .rq{grid-column:1/-1;text-align:left}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+/* ===== 귀여운 테마: 크림 종이 + 딸기우유 핑크 + 라벤더 + 민트, 둥근 Jua 글꼴, 주먹밥 친구 '니기' ===== */
+:root{--bg:light-dark(#FFF7F0,#211A24);--paper:light-dark(#FFFFFF,#2B2230);--ink:light-dark(#4A3540,#F6E9EE);--mute:light-dark(#9A7F8A,#BDA7B2);
+  --line:light-dark(#FFD3DE,#5A3445);--rule:light-dark(#F5E0E6,#3E3043);--red:light-dark(#F2668B,#FF8DAA);--red-soft:light-dark(#FFE8EE,#4A2634);
+  --blue:light-dark(#7A63E0,#BBAAFF);--blue-soft:light-dark(#F0ECFF,#2F2A4A);--ok:light-dark(#22A074,#7FE0B8);--ok-soft:light-dark(#E2F7EE,#1E3A30);
+  --butter:light-dark(#FFF4CC,#3A3320);--p1:light-dark(#FFF0F4,#38242E);--p2:light-dark(#F1EEFF,#2C2840);--p3:light-dark(#E8F8F1,#1F3530);--p4:light-dark(#FFF6DA,#383020);
+  --cute:"Jua","M PLUS Rounded 1c","Noto Sans KR",sans-serif}
+body{background-image:radial-gradient(var(--rule) 1.6px,transparent 1.8px);background-size:24px 24px}
+h1,h2,h3,.btn,.seg button,nav a,.cats button,.st b,.theme b,.stats b,.reading,.flash .ko,.result .score,.tally span,.passmark,.lquiz b,.fb>span:first-child{font-family:var(--cute);font-weight:400}
+h1{font-size:clamp(30px,4.4vw,42px);color:var(--red);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1 small{flex-basis:100%;margin-top:0}
+.brand{display:flex;gap:12px;align-items:center}
+.niggy{width:68px;height:68px;flex:none;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.stats{gap:8px;flex-wrap:wrap}
+.stats>div{background:var(--paper);border:2px solid var(--rule);border-radius:18px;padding:6px 14px;font-size:12px;box-shadow:0 3px 0 var(--rule)}
+.stats b{font-size:22px;color:var(--red)}
+nav{border-bottom:0;gap:6px;padding-top:4px;padding-bottom:4px}
+nav a{border:2px solid var(--rule);border-radius:999px;margin:0;padding:9px 18px;background:var(--paper);font-size:17px;box-shadow:0 3px 0 var(--rule)}
+nav a[aria-current=page]{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--red) 65%,#000)}
+.btn{border:2px solid var(--rule);border-radius:16px;font-size:17px;box-shadow:0 3px 0 var(--rule);transition:transform .08s,box-shadow .08s}
+.btn:active,.opts button:active,.theme:active,.k:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rule)}
+.btn.red{box-shadow:0 3px 0 color-mix(in srgb,var(--red) 65%,#000)}
+.btn.blue{box-shadow:0 3px 0 color-mix(in srgb,var(--blue) 35%,transparent)}
+.btn.sm{font-size:15px}
+.seg{border:2px solid var(--rule);background:var(--paper)}
+.seg button{font-size:16px}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.k{border:2px solid var(--rule);border-radius:16px;box-shadow:0 3px 0 var(--rule)}
+.k .c{color:var(--ink)}
+.k.on{border-color:var(--red);background:var(--red-soft);box-shadow:0 3px 0 var(--line)}
+.k.learned::after{background:none;content:"♥";color:var(--red);font-size:11px;width:auto;height:auto;top:3px;right:6px}
+.st{border:2px solid var(--rule);border-radius:20px;box-shadow:0 3px 0 var(--rule)}
+.st.on{background:var(--red-soft);box-shadow:0 3px 0 var(--line)}
+.st .num{font-family:var(--cute);font-weight:400;font-size:16px;background:var(--butter)}
+.marks i.ok{transform:rotate(-10deg)}
+.tips{background:var(--butter);border-radius:20px;list-style:"✿  "}
+.lquiz{border-radius:20px;background:var(--paper)}
+.cell-big{border:3px solid var(--red);border-radius:24px;overflow:visible;box-shadow:0 6px 0 var(--line)}
+.stamp{font-family:var(--cute);font-weight:400}
+.cats button{border:2px solid var(--rule);font-family:var(--cute);font-weight:400;font-size:16px}
+.cats button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.flash,.q{border:2.5px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--line)}
+.themes .theme{border:2px solid var(--rule);border-radius:22px;box-shadow:0 3px 0 var(--rule);transition:transform .08s}
+.themes .theme:nth-child(4n+1){background:var(--p1)}.themes .theme:nth-child(4n+2){background:var(--p2)}
+.themes .theme:nth-child(4n+3){background:var(--p3)}.themes .theme:nth-child(4n+4){background:var(--p4)}
+.themes .theme.wn{background:var(--red-soft);border-color:var(--red)}
+.theme b{font-size:18px}
+.opts button{border:2px solid var(--rule);border-radius:18px;box-shadow:0 3px 0 var(--rule)}
+.bar{height:10px;border-radius:999px;background:var(--rule)}.bar i{border-radius:999px;background:linear-gradient(90deg,var(--red),#FFB36B)}
+.tally span{font-size:16px}
+.passmark{border-radius:50%;background:var(--paper)}
+.vhelp{border-radius:20px;border-width:2px}
+.chat{display:flex;gap:10px;align-items:center;justify-content:center}
+.chat .niggy{width:78px;height:78px}
+.bubble{position:relative;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:10px 14px;font-family:var(--cute);font-size:18px;max-width:30ch;text-align:left}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:var(--paper);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+@media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.stats>div{padding:6px 4px;text-align:center;font-size:11px}
+  .niggy{width:54px;height:54px}nav a{padding:8px 14px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.niggy{animation:none}.btn,.theme{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>니홍고 노트<small>히라가나·가타카나부터 여행·일상 표현까지, 하루 10분 일본어<span id="ver"></span></small></h1>
+  <h1><span class="brand"><span id="niggyTop" aria-hidden="true"></span>니홍고 노트</span><small>히라가나·가타카나부터 여행·일상 표현까지, 하루 10분 일본어<span id="ver"></span></small></h1>
   <div class="stats" aria-label="학습 현황">
     <div><b id="stCourse">0</b>코스 도장 /20</div>
     <div><b id="stKana">0</b>외운 가나</div>
@@ -245,6 +305,17 @@ const KB={},WB={};D.kana.forEach(k=>KB[k.id]=k);D.words.forEach(w=>WB[w.id]=w);
 const SN={h:'히라가나',k:'가타카나'},other=s=>s==='h'?'k':'h';
 const kids=gs=>D.kana.filter(k=>gs.includes(k.g)).map(k=>k.id);
 const wids=c=>D.words.filter(w=>!c||w.c===c).map(w=>w.id);
+/* ---- 마스코트 '니기' (주먹밥 친구) ---- */
+const ONIGIRI='M50 8C62 8 92 62 92 76C92 90 80 94 50 94C20 94 8 90 8 76C8 62 38 8 50 8Z';
+function niggy(mood){const sad=mood==='cheer',wow=mood==='wow';
+  return `<svg class="niggy" viewBox="0 0 100 100" aria-hidden="true"><path d="${ONIGIRI}" fill="#FFFFFF" stroke="#4A3540" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="31" y="66" width="38" height="28" rx="5" fill="#35473B"/><rect x="36" y="70" width="6" height="20" rx="3" fill="#4E6656"/>
+  ${wow?'<path d="M32 50l5-5 5 5M58 50l5-5 5 5" fill="none" stroke="#4A3540" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+       :'<circle cx="38" cy="50" r="4.2" fill="#4A3540"/><circle cx="62" cy="50" r="4.2" fill="#4A3540"/><circle cx="39.5" cy="48.5" r="1.4" fill="#fff"/><circle cx="63.5" cy="48.5" r="1.4" fill="#fff"/>'}
+  <ellipse cx="29" cy="59" rx="6" ry="3.6" fill="#FF9DB5"/><ellipse cx="71" cy="59" rx="6" ry="3.6" fill="#FF9DB5"/>
+  <path d="${sad?'M45 61Q50 56 55 61':'M44 56Q50 63 56 56'}" fill="none" stroke="#4A3540" stroke-width="3.2" stroke-linecap="round"/>
+  ${wow?'<path d="M86 18l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFC94D"/><path d="M14 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#FF9DB5"/>':''}</svg>`;}
+$('#niggyTop').innerHTML=niggy();
 const catName=id=>(D.cats.find(c=>c.id===id)||{}).name||'';
 /* 헷갈리는 글자 묶음마다 어느 문자에서 헷갈리는지 */
 const CONF_S=['k','h','h','h','h','h','k','k','k','h','h','h','k','k'];
@@ -294,7 +365,7 @@ function drawCourse(){
   const c=D.course[step-1],key=passKey(c.n,SC),best=S.course[key];
   let body='';
   if(c.items.length&&c.n<10){const g=KB[c.items[0]].g,rows=D.layout[g].filter(r=>r.some(id=>id&&c.items.includes(id)));
-    body=`<div class="grid${g==='yoon'?' g3':''}" id="lgrid">${rows.map(r=>r.map(id=>kcell(id&&c.items.includes(id)?id:null,false)).join('')).join('')}</div><p class="note" style="margin:-6px 0 0">글자를 누르면 발음이 나와요. 빨간 점은 50음표에서 "외웠어요"로 표시한 글자예요.</p>`;}
+    body=`<div class="grid${g==='yoon'?' g3':''}" id="lgrid">${rows.map(r=>r.map(id=>kcell(id&&c.items.includes(id)?id:null,false)).join('')).join('')}</div><p class="note" style="margin:-6px 0 0">글자를 누르면 발음이 나와요. ♥ 표시는 50음표에서 "외웠어요"로 표시한 글자예요.</p>`;}
   else if(c.words){body=`<div class="wrows">${D.words.filter(w=>w.c===c.words).map(w=>`<div class="wr"><div><div class="j">${esc(w.kana)}${w.jp!==w.kana?` <span class="note">${esc(w.jp)}</span>`:''}</div><div class="m">${esc(w.ko)} · ${esc(w.mean)}${w.tip?' — '+esc(w.tip):''}</div></div><button class="btn blue sm" type="button" data-w="${w.id}">듣기</button></div>`).join('')}</div>`;}
   else body=`<p class="goal">기본 ${kids(['basic']).length}자 · 탁음 ${kids(['dakuon']).length}자 · 요음 ${kids(['yoon']).length}자에서 골고루 나와요. 헷갈리면 <a href="#kana">50음표</a>에서 한 번 더 들어 보세요.</p>`;
   $('#lesson').innerHTML=`<div><span class="note">STEP ${c.n} / ${D.course.length} · ${SN[SC]}</span><h2>${esc(c.title)}</h2><p class="goal">${esc(c.goal)}</p></div>
@@ -425,7 +496,7 @@ function drawResult(){const el=$('#quiz'),t=Q.theme,n=Q.qs.length,R=Q.res;
   el.innerHTML=`<div class="quiz"><div class="result"><div class="note">${esc(t.name)}${Q.retry?' · 다시 풀기':''}</div>
     ${stamp?`<div class="passmark">STEP ${t.course.n}<br>통과</div>`:''}<div class="score">${ok}/${n}</div>
     <div class="tally"><span class="t-ok">맞힘 ${ok}</span><span class="t-bad">틀림 ${bad}</span><span class="t-pass">패스 ${ps}</span></div>
-    <p style="margin:4px 0">${msg}${t.course&&!stamp&&!Q.retry?' 8개 이상 맞히면 코스 도장을 받아요.':''}</p>
+    <div class="chat">${niggy(ok>=n*.8?'wow':ok>=n*.5?'':'cheer')}<p class="bubble" style="margin:4px 0">${msg}${t.course&&!stamp&&!Q.retry?' 8개 이상 맞히면 코스 도장을 받아요.':''}</p></div>
     <div class="row" style="justify-content:center">${miss.length?`<button class="btn red" type="button" data-act="retry">틀린 문제 다시 풀기 (${miss.length})</button>`:''}
      <button class="btn" type="button" data-act="again">${t.id==='wrong'?'오답 노트 이어서 풀기':'같은 테마 새로 풀기'}</button>
      <button class="btn" type="button" data-act="quit">${t.course?'코스로 돌아가기':'테마 목록'}</button></div></div>
@@ -467,11 +538,19 @@ $('#ver').textContent=' · 버전 '+D.version;
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
 /* ---- PC 앱으로 설치 (Claude 데스크톱 앱에서만 버튼이 보임) ---- */
+/* 앱 아이콘: 딸기우유 핑크 바탕 + 니기 (안드로이드 아이콘과 같은 그림) */
 function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
-  x.fillStyle='#D7372B';x.fillRect(0,0,256,256);x.fillStyle='#FFFFFF';x.fillRect(40,40,176,176);
-  x.strokeStyle='#F1C9C4';x.lineWidth=3;x.beginPath();x.moveTo(128,40);x.lineTo(128,216);x.moveTo(40,128);x.lineTo(216,128);x.stroke();
-  x.fillStyle='#1A1C22';x.font='800 140px "M PLUS Rounded 1c","Noto Sans JP",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('あ',128,136);
+  x.fillStyle='#FF8FAB';x.fillRect(0,0,256,256);
+  x.fillStyle='rgba(255,255,255,.35)';[[40,44,10],[214,60,7],[30,210,7],[222,200,11]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill();});
+  x.save();x.translate(28,30);x.scale(2,2);
+  const p=new Path2D(ONIGIRI);x.fillStyle='#fff';x.fill(p);x.lineWidth=4;x.strokeStyle='#4A3540';x.lineJoin='round';x.stroke(p);
+  x.fillStyle='#35473B';x.beginPath();x.roundRect(31,66,38,28,5);x.fill();
+  x.fillStyle='#4A3540';[[38,50],[62,50]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,4.6,0,7);x.fill();});
+  x.fillStyle='#fff';[[39.6,48.4],[63.6,48.4]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,1.5,0,7);x.fill();});
+  x.fillStyle='#FF9DB5';[[29,59],[71,59]].forEach(([a,b])=>{x.beginPath();x.ellipse(a,b,6,3.6,0,0,7);x.fill();});
+  x.lineWidth=3.2;x.lineCap='round';x.beginPath();x.moveTo(44,56);x.quadraticCurveTo(50,63,56,56);x.stroke();x.restore();
   return c.toDataURL('image/png');}
+try{const l=document.createElement('link');l.rel='icon';l.href=drawIcon();document.head.appendChild(l);}catch(e){}
 (async()=>{if(!window.claude||!window.claude.use)return;let d=null;try{d=await window.claude.use('desktop');}catch(e){return;}
   if(!d)return;
   if(d.window){d.app.dock.setIcon(drawIcon()).catch(()=>{});return;}
