@@ -227,6 +227,14 @@ th{color:var(--mute);font-weight:500;font-size:13px}
 .rk b{font-family:var(--cute);font-weight:400;font-size:18px}.rk .sc{font:400 22px var(--cute);color:var(--red)}
 .rk .x{border:0;background:none;color:var(--mute);min-height:36px;padding:0 8px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.gate{position:fixed;inset:0;z-index:30;background:var(--bg);background-image:radial-gradient(var(--rule) 1.6px,transparent 1.8px);background-size:24px 24px;display:grid;place-items:center;padding:20px;overflow-y:auto}
+.gate[hidden]{display:none}
+.gbox{width:min(100%,380px);background:var(--paper);border:2px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--line);padding:24px 22px;text-align:center;display:grid;justify-items:center}
+.gbox .niggy{width:96px;height:96px}.gbox h2{color:var(--red);font-size:30px;margin:6px 0 4px}
+.gbox form{display:grid;gap:12px;width:100%;margin-top:16px;text-align:left}
+.gbox label{display:grid;gap:4px;font-weight:700;font-size:14px}.gbox label[hidden]{display:none}.gbox input{width:100%}
+.gbox .btn{width:100%;margin-top:4px}.gerr{color:var(--red);min-height:20px;margin:0;font-size:14px;font-weight:700}
+#whoami{font-size:14px;color:var(--mute)}#whoami b{color:var(--ink)}
 #shareOut textarea{width:100%;margin-top:10px;font:inherit;font-size:13px;border:2px solid var(--rule);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);min-height:96px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;z-index:20;font-weight:700;max-width:90vw}
 .toast[hidden]{display:none}
@@ -255,6 +263,23 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <a href="#stats" data-v="stats">기록·친구</a>
 </nav>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle" hidden>
+  <div class="gbox">
+    <div id="gNiggy" aria-hidden="true"></div>
+    <h2 id="gTitle">니홍고 노트</h2>
+    <p class="note" style="margin:0 0 14px">로그인하면 내 기록이 저장되고, 친구와 점수를 비교할 수 있어요.</p>
+    <div class="seg" role="group" aria-label="로그인 또는 가입" id="gmode"><button type="button" data-m="login" aria-pressed="true">로그인</button><button type="button" data-m="signup" aria-pressed="false">처음이에요 (가입)</button></div>
+    <form id="gform" novalidate>
+      <label>아이디<input id="gUser" autocomplete="username" maxlength="12" autocapitalize="off" spellcheck="false"></label>
+      <label>비밀번호<input id="gPw" type="password" autocomplete="current-password" maxlength="72"></label>
+      <label id="gPw2w" hidden>비밀번호 확인<input id="gPw2" type="password" autocomplete="new-password" maxlength="72"></label>
+      <p class="gerr" id="gErr" role="alert"></p>
+      <button class="btn red" type="submit" id="gGo">로그인</button>
+    </form>
+    <p class="note" id="gHint"></p>
+    <button class="link" type="button" id="gSkip" hidden>인터넷이 안 되면: 로그인 없이 공부하기</button>
+  </div>
+</div>
 <main>
   <div class="vhelp" id="voiceHelp" role="status" hidden>
     <div><strong>발음이 안 나오나요?</strong> <span id="vhWhy"></span>
@@ -338,17 +363,18 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
       <details class="tbl"><summary>표로 보기</summary><div id="chTable"></div></details>
     </div>
     <div class="card">
-      <h2>친구랑 점수 비교</h2>
-      <p class="note" style="margin:2px 0 12px">공유하기를 누르면 내 점수가 담긴 링크가 만들어져요. 카톡으로 보내면 친구가 링크를 열거나, 아래 칸에 붙여 넣어 내 점수를 볼 수 있어요. 친구도 똑같이 보내 주면 서로 비교돼요. 점수가 바뀌면 다시 공유해 주세요.</p>
-      <div class="row"><input id="myName" maxlength="12" placeholder="내 별명 (예: 지수)" aria-label="내 별명"><button class="btn red" type="button" id="shareBtn">내 점수 공유하기</button></div>
-      <div id="shareOut"></div>
-      <div class="row" style="margin-top:12px"><input id="friendCode" placeholder="친구가 보낸 링크나 메시지 붙여 넣기" aria-label="친구 코드"><button class="btn blue" type="button" id="addFriend">친구 추가</button></div>
+      <div class="row" style="justify-content:space-between"><h2>친구랑 점수 비교</h2><span id="whoami"></span></div>
+      <p class="note" id="syncNote" style="margin:2px 0 12px"></p>
+      <div class="row"><input id="friendName" maxlength="12" placeholder="친구 아이디" aria-label="친구 아이디" autocomplete="off"><button class="btn blue" type="button" id="addFriend">친구 추가</button></div>
+      <p class="note" style="margin:8px 0 0">내 아이디를 친구에게 알려 주고, 친구 아이디를 추가하면 점수와 그래프를 같이 볼 수 있어요. 점수는 시험이 끝날 때마다 자동으로 올라가요.</p>
       <div id="rank"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sm" type="button" id="logoutBtn" hidden>로그아웃</button></div>
     </div>
     <div class="card"><h2>테마별 기록</h2><div id="themeTable"></div></div>
   </section>
 </main>
 
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script>
 {
@@ -377,7 +403,12 @@ const catName=id=>(D.cats.find(c=>c.id===id)||{}).name||'';
 const CONF_S=['k','h','h','h','h','h','k','k','k','h','h','h','k','k'];
 
 /* ---- 저장 (이 기기에만) ---- */
-const KEY='nihongo-note-v1';let S={kana:{},word:{},best:{},course:{},wrong:[]};
+/* 로그인한 사람마다 기록을 따로 저장 (같은 폰을 여러 명이 써도 안 섞임). 비밀번호는 저장하지 않고 로그인 토큰만 저장. */
+const AKEY='nihongo-auth',BASE_KEY='nihongo-note-v1',userKey=u=>BASE_KEY+':'+u.toLowerCase();
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AKEY)||'null');}catch(e){}
+function setAuth(a){AUTH=a;try{if(a)localStorage.setItem(AKEY,JSON.stringify(a));else localStorage.removeItem(AKEY);}catch(e){}}
+const freshState=()=>({kana:{},word:{},best:{},course:{},wrong:[],hist:[],pts100:1});
+const KEY=AUTH&&AUTH.username?userKey(AUTH.username):BASE_KEY;let S={kana:{},word:{},best:{},course:{},wrong:[]};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
 if(!Array.isArray(S.wrong))S.wrong=[];if(!S.course||typeof S.course!=='object')S.course={};
 if(!Array.isArray(S.hist))S.hist=[];if(!S.friends||typeof S.friends!=='object')S.friends={};
@@ -387,7 +418,8 @@ if(!S.pts100){for(const o of [S.best,S.course])for(const k in o)if(o[k]<=10)o[k]
 const pad=n=>String(n).padStart(2,'0');
 const dayStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>dayStr(new Date());
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}stats();};
+let LEAVING=false;
+const save=()=>{if(LEAVING)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}stats();};
 function stats(){const n=o=>Object.keys(o).filter(k=>o[k]).length;
   $('#stKana').textContent=n(S.kana);$('#stWord').textContent=n(S.word);
   $('#stCourse').textContent=Object.keys(S.course).filter(k=>S.course[k]>=80).length;$('#stWrong').textContent=S.wrong.length;}
@@ -550,10 +582,10 @@ function next(){if(!Q)return;Q.i++;if(Q.i>=Q.qs.length)finish();drawQuiz();}
 const points=(ok,n)=>Math.round(ok/n*100);
 function finish(){Q.done=true;const t=Q.theme,sc=points(Q.res.filter(r=>r.ok).length,Q.qs.length);
   if(!Q.retry&&t.id!=='wrong'){S.best[t.id]=Math.max(S.best[t.id]||0,sc);
-    S.hist.push({d:today(),t:t.id,s:sc});if(S.hist.length>3000)S.hist=S.hist.slice(-3000);
+    S.hist.push({d:today(),t:t.id,s:sc,c:newId()});if(S.hist.length>3000)S.hist=S.hist.slice(-3000);
     if(t.course){const n=t.course.n,keys=D.course[n-1].words?[passKey(n,'h'),passKey(n,'k')]:[passKey(n,t.course.s)];
       keys.forEach(k=>S.course[k]=Math.max(S.course[k]||0,sc));}}
-  save();drawCourse();}
+  save();drawCourse();sync();}
 function drawResult(){const el=$('#quiz'),t=Q.theme,n=Q.qs.length,R=Q.res;
   const ok=R.filter(r=>r.ok).length,bad=R.filter(r=>!r.ok&&!r.pass).length,ps=R.filter(r=>r.pass).length;
   const miss=Q.qs.map((q,i)=>({q,r:R[i],i})).filter(x=>!x.r.ok);
@@ -593,9 +625,8 @@ function daily(hist,theme){const m={};for(const h of hist){if(theme&&h.t!==theme
 function avgOf(map,days){const v=days.map(d=>map[d]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;}
 function streak(){const set=new Set(S.hist.map(h=>h.d));let n=0;const d=new Date();if(!set.has(dayStr(d)))d.setDate(d.getDate()-1);
   while(set.has(dayStr(d))){n++;d.setDate(d.getDate()-1);}return n;}
-const friendList=()=>Object.entries(S.friends).sort((a,b)=>a[1].added-b[1].added);
 let chRange=14;
-function series(theme){const me={name:(S.me.name||'나')+' (나)',col:'var(--s1)',map:daily(S.hist,theme||null)};
+function series(theme){const me={name:(AUTH?AUTH.username:'나')+' (나)',col:'var(--s1)',map:daily(S.hist,theme||null)};
   if(theme)return [me];
   return [me,...friendList().slice(0,4).map(([id,f],i)=>({name:f.n,col:`var(--s${i+2})`,map:Object.fromEntries(f.d)}))];}
 function drawStats(){
@@ -605,7 +636,6 @@ function drawStats(){
   const used=[...new Set(S.hist.map(h=>h.t))];const sel=$('#chTheme'),cur=sel.value;
   sel.innerHTML=`<option value="">전체 평균 (친구와 비교)</option>`+used.map(id=>`<option value="${esc(id)}">${esc(themeName(id))}</option>`).join('');
   if(used.includes(cur))sel.value=cur;
-  $('#myName').value=S.me.name||'';
   drawChart();drawRank();drawThemeTable();}
 function drawChart(){const theme=$('#chTheme').value,days=lastDays(chRange),ser=series(theme),el=$('#chart');
   $('#chNote').textContent=theme?`${themeName(theme)} · 그날 본 시험의 평균 점수`:'그날 본 모든 시험의 평균 점수 (100점 만점)'+(ser.length>1?' · 친구는 마지막으로 공유한 날까지':'');
@@ -637,39 +667,79 @@ $('#chTheme').onchange=drawChart;
 $('#chRange').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;chRange=+b.dataset.r;$('#chRange').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChart();};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('#v-stats').hidden)drawChart();},150);});
 
-/* ---- 친구: 링크로 점수 주고받기 (서버 없이, 링크 안에 점수가 들어 있음) ---- */
-const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
-function myCode(){const d=lastDays(30),m=daily(S.hist,null);
-  return b64e(JSON.stringify({v:1,id:S.me.id,n:S.me.name||'친구',ts:today(),c:S.hist.length,b:S.best,d:d.filter(x=>m[x]!=null).map(x=>[x,m[x]])}));}
-function importFriend(code){let o;try{o=JSON.parse(b64d(code));}catch(e){return '링크를 읽을 수 없어요. 친구가 보낸 메시지를 전부 붙여 넣어 주세요.';}
-  if(!o||o.v!==1||typeof o.id!=='string')return '니홍고 노트 점수 링크가 아니에요.';
-  const id=o.id.replace(/[^a-z0-9]/g,'').slice(0,12);if(!id)return '링크를 읽을 수 없어요.';
-  if(id===S.me.id)return '내 점수 링크예요. 친구에게 보내 주세요!';
-  const b={};if(o.b&&typeof o.b==='object')for(const k of Object.keys(o.b).slice(0,80)){const v=Number(o.b[k]);if(/^(c-|course-)?[a-z0-9]{1,12}$/.test(k)&&v>=0&&v<=100)b[k]=Math.round(v);}
-  const d=(Array.isArray(o.d)?o.d:[]).slice(-60).filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number(x[1])>=0&&Number(x[1])<=100).map(x=>[x[0],Math.round(Number(x[1]))]);
-  const name=String(o.n||'친구').replace(/[\u0000-\u001f]/g,'').slice(0,12)||'친구',prev=S.friends[id];
-  S.friends[id]={n:name,ts:/^\d{4}-\d\d-\d\d$/.test(o.ts)?o.ts:'',c:Math.max(0,Math.min(1e5,o.c|0)),b,d,added:prev?prev.added:Date.now()};save();
-  return `${name}님 점수를 ${prev?'새로 고쳤어요':'친구 목록에 추가했어요'}!`;}
-function codeFrom(text){const m=/[#&?]f=([A-Za-z0-9_-]+)/.exec(text)||/^\s*([A-Za-z0-9_-]{24,})\s*$/.exec(text);return m?m[1]:null;}
+/* ---- 로그인·서버 (Supabase — 주소와 공개 키는 config.js) ---- */
+const SV=self.NN_SERVER||{},ONLINE=!!(SV.url&&SV.key);
+const ERR={taken:'이미 있는 아이디예요. 다른 아이디를 골라 주세요.',bad_username:'아이디는 한글·영어·숫자·_ 2~12자로 만들어 주세요.',bad_password:'비밀번호는 4자 이상이어야 해요.',
+  bad_login:'아이디나 비밀번호가 맞지 않아요.',locked:'비밀번호를 여러 번 틀려서 5분 동안 잠겼어요. 잠시 후 다시 해 주세요.',no_user:'그런 아이디가 없어요. 철자를 확인해 주세요.',
+  self:'내 아이디예요!',too_many:'친구는 50명까지 추가할 수 있어요.',login_required:'로그인이 만료됐어요. 다시 로그인해 주세요.',network:'인터넷 연결을 확인해 주세요.'};
+async function rpc(fn,args){let r;
+  try{r=await fetch(`${SV.url.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',headers:Object.assign({apikey:SV.key,'Content-Type':'application/json'},/^eyJ/.test(SV.key)?{Authorization:'Bearer '+SV.key}:{}),body:JSON.stringify(args)});}
+  catch(e){throw new Error('network');}
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){const m=(j&&j.message)||'';const k=Object.keys(ERR).find(x=>m.includes(x))||'server';if(k==='login_required'&&fn!=='nn_logout')expire();throw new Error(k);}
+  if(j&&j.error)throw new Error(j.error);return j;}
+const errText=e=>ERR[e.message]||`잠시 후 다시 해 주세요. (${e.message})`;
+const newId=()=>Math.random().toString(36).slice(2,12)+Date.now().toString(36).slice(-4);
+function expire(){setAuth(null);showGate(ERR.login_required);}
+let syncing=false,lastSync=null;
+async function sync(){if(!ONLINE||!AUTH||syncing)return;syncing=true;
+  try{
+    if(!S.pulled){const mine=await rpc('nn_my_scores',{p_token:AUTH.token});const have=new Set(S.hist.map(h=>h.c));
+      for(const x of mine||[])if(!have.has(x.c)){S.hist.push({c:x.c,d:String(x.d).slice(0,10),t:x.t,s:x.s,up:1});S.best[x.t]=Math.max(S.best[x.t]||0,x.s);
+        const m=/^course-(\d+)([hk])$/.exec(x.t);if(m)S.course[m[1]+m[2]]=Math.max(S.course[m[1]+m[2]]||0,x.s);}
+      S.hist.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);S.pulled=1;save();}
+    let todo=S.hist.filter(h=>!h.up);
+    while(todo.length){todo.forEach(h=>{if(!h.c)h.c=newId();});const part=todo.slice(0,300);
+      await rpc('nn_submit',{p_token:AUTH.token,p_rows:part.map(h=>({c:h.c,d:h.d,t:h.t,s:h.s}))});part.forEach(h=>h.up=1);save();todo=todo.slice(300);}
+    S.board=await rpc('nn_board',{p_token:AUTH.token,p_days:30})||[];lastSync=new Date();save();
+  }catch(e){}finally{syncing=false;if(!$('#v-stats').hidden)drawStats();}}
+/* 로그인 화면 */
+let gmode='login';
+function showGate(msg){if(!ONLINE)return;$('#gate').hidden=false;document.body.style.overflow='hidden';$('#gErr').textContent=msg||'';setGmode(gmode);setTimeout(()=>$('#gUser').focus(),60);}
+function setGmode(m){gmode=m;$('#gmode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('#gPw2w').hidden=m!=='signup';$('#gGo').textContent=m==='signup'?'가입하고 시작하기':'로그인';$('#gPw').autocomplete=m==='signup'?'new-password':'current-password';
+  $('#gHint').textContent=m==='signup'?'아이디는 친구에게 보이는 이름이에요. 한글·영어·숫자·_ 2~12자, 다른 사람과 겹치면 안 돼요.':'처음이면 위에서 "처음이에요"를 눌러 가입해 주세요.';}
+$('#gmode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){$('#gErr').textContent='';setGmode(b.dataset.m);}};
+$('#gform').onsubmit=async e=>{e.preventDefault();const u=$('#gUser').value.trim(),p=$('#gPw').value,er=t=>$('#gErr').textContent=t;
+  if(!/^[가-힣A-Za-z0-9_]{2,12}$/.test(u))return er(ERR.bad_username);
+  if(p.length<4)return er(ERR.bad_password);
+  if(gmode==='signup'&&p!==$('#gPw2').value)return er('비밀번호 확인이 서로 달라요.');
+  const go=$('#gGo'),txt=go.textContent;go.disabled=true;go.textContent='잠깐만요…';er('');
+  try{const r=await rpc(gmode==='signup'?'nn_signup':'nn_login',{p_username:u,p_password:p});onLogin(r,gmode==='signup');}
+  catch(x){er(errText(x));if(x.message==='network')$('#gSkip').hidden=false;}
+  finally{go.disabled=false;go.textContent=txt;}};
+$('#gSkip').onclick=()=>{sessionStorage.setItem('nn-skip','1');$('#gate').hidden=true;document.body.style.overflow='';};
+function onLogin(r,isNew){LEAVING=true;setAuth({token:r.token,username:r.username});
+  const uk=userKey(r.username);
+  if(!localStorage.getItem(uk)){const base=S.owner?freshState():S;base.owner=r.username;base.pulled=0;
+    try{localStorage.setItem(uk,JSON.stringify(base));if(!S.owner)localStorage.removeItem(BASE_KEY);}catch(e){}}
+  sessionStorage.setItem('nn-hello',isNew?`${r.username}님, 가입을 환영해요!`:`${r.username}님, 반가워요!`);location.reload();}
+$('#logoutBtn').onclick=async()=>{if(!confirm('로그아웃할까요? 기록은 서버에 남아 있어서 다시 로그인하면 이어져요.'))return;
+  await sync();try{await rpc('nn_logout',{p_token:AUTH.token});}catch(e){}LEAVING=true;setAuth(null);location.reload();};
+/* 친구 */
+const friendList=()=>(S.board||[]).filter(x=>!x.me).map(x=>[x.username,{n:x.username,b:x.best||{},d:x.days||[],c:x.count||0,ts:x.last||''}]);
+$('#addFriend').onclick=async()=>{const u=$('#friendName').value.trim();if(!u)return $('#friendName').focus();
+  if(!AUTH)return showGate('친구를 추가하려면 로그인해 주세요.');
+  try{const name=await rpc('nn_add_friend',{p_token:AUTH.token,p_username:u});$('#friendName').value='';toast(`${name}님을 친구로 추가했어요!`);await sync();}
+  catch(e){toast(errText(e));}};
+$('#friendName').onkeydown=e=>{if(e.key==='Enter')$('#addFriend').click();};
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3200);}
-$('#myName').onchange=()=>{S.me.name=$('#myName').value.trim().slice(0,12);save();drawStats();};
-$('#shareBtn').onclick=async()=>{S.me.name=$('#myName').value.trim().slice(0,12);save();
-  if(!S.me.name){$('#myName').focus();toast('친구가 알아볼 수 있게 별명을 먼저 적어 주세요.');return;}
-  const a7=avgOf(daily(S.hist,null),lastDays(7));
-  const text=`[니홍고 노트] ${S.me.name}의 일본어 점수\n최근 7일 평균 ${a7==null?'-':a7+'점'} · 시험 ${S.hist.length}번\n내 점수 보기: ${HOME}#f=${myCode()}`;
-  $('#shareOut').innerHTML=`<textarea readonly aria-label="공유할 메시지">${esc(text)}</textarea><p class="note">이 메시지를 카톡 등으로 친구에게 보내세요.</p>`;
-  let done=false;if(navigator.share){try{await navigator.share({title:'니홍고 노트 점수',text});done=true;}catch(e){}}
-  if(!done){try{await navigator.clipboard.writeText(text);toast('메시지를 복사했어요. 카톡에 붙여 넣어 보내세요!');}catch(e){const ta=$('#shareOut textarea');ta.focus();ta.select();toast('메시지를 길게 눌러 복사해 주세요.');}}};
-$('#addFriend').onclick=()=>{const c=codeFrom($('#friendCode').value);toast(c?importFriend(c):'링크를 찾지 못했어요. 친구가 보낸 메시지를 그대로 붙여 넣어 주세요.');if(c){$('#friendCode').value='';drawStats();}};
-function drawRank(){const d7=lastDays(7);
-  const rows=[{me:1,n:S.me.name||'나',a:avgOf(daily(S.hist,null),d7),c:S.hist.length,ts:today()},...friendList().map(([id,f])=>({id,n:f.n,a:avgOf(Object.fromEntries(f.d),d7),c:f.c,ts:f.ts}))];
+function drawFriendCard(){
+  $('#whoami').innerHTML=AUTH?`내 아이디 <b>${esc(AUTH.username)}</b>`:'';
+  const left=S.hist.filter(h=>!h.up).length;
+  $('#syncNote').textContent=!ONLINE?'서버 연결 준비 중이에요.':!AUTH?'로그인하면 친구와 점수를 비교할 수 있어요.':
+    left?`아직 서버에 안 올라간 점수 ${left}개 · 인터넷이 연결되면 자동으로 올라가요.`:`점수가 서버에 저장됐어요${lastSync?` · ${pad(lastSync.getHours())}:${pad(lastSync.getMinutes())} 기준`:''}.`;
+  $('#logoutBtn').hidden=!AUTH;}
+function drawRank(){const d7=lastDays(7);drawFriendCard();
+  const rows=[{me:1,n:AUTH?AUTH.username:'나',a:avgOf(daily(S.hist,null),d7),c:S.hist.length,ts:today()},...friendList().map(([id,f])=>({id,n:f.n,a:avgOf(Object.fromEntries(f.d),d7),c:f.c,ts:f.ts}))];
   rows.sort((x,y)=>(y.a??-1)-(x.a??-1));
   const colOf=id=>{const i=friendList().findIndex(([k])=>k===id);return i>=0&&i<4?`var(--s${i+2})`:'var(--rule)';};
-  $('#rank').innerHTML=`<h3>최근 7일 평균 순위</h3>`+(rows.length<2?'<p class="note">아직 친구가 없어요. 친구에게 내 점수를 보내고, 친구 링크를 받아 추가해 보세요.</p>':'')+
-    rows.map((r,i)=>`<div class="rk${r.me?' me':''}"><span class="no">${i+1}</span><div><b><span class="dot" style="background:${r.me?'var(--s1)':colOf(r.id)}"></span>${esc(r.n)}${r.me?' (나)':''}</b><div class="note">시험 ${r.c}번${r.me?'':` · ${r.ts?r.ts.slice(5).replace('-','/')+' 공유':''}`}</div></div>
-      <span class="sc">${r.a==null?'–':r.a+'점'}</span>${r.me?'<span></span>':`<button class="x" type="button" data-del="${r.id}" aria-label="${esc(r.n)} 삭제">삭제</button>`}</div>`).join('');}
-$('#rank').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const f=S.friends[b.dataset.del];if(f&&confirm(`${f.n}님을 친구 목록에서 지울까요?`)){delete S.friends[b.dataset.del];save();drawStats();}};
+  $('#rank').innerHTML=`<h3>최근 7일 평균 순위</h3>`+(rows.length<2?'<p class="note">아직 친구가 없어요. 내 아이디를 친구에게 알려 주고, 친구 아이디를 위에 적어 추가해 보세요.</p>':'')+
+    rows.map((r,i)=>`<div class="rk${r.me?' me':''}"><span class="no">${i+1}</span><div><b><span class="dot" style="background:${r.me?'var(--s1)':colOf(r.id)}"></span>${esc(r.n)}${r.me?' (나)':''}</b><div class="note">시험 ${r.c}번${r.me?'':r.ts?` · 마지막 공부 ${String(r.ts).slice(5,10).replace('-','/')}`:''}</div></div>
+      <span class="sc">${r.a==null?'–':r.a+'점'}</span>${r.me?'<span></span>':`<button class="x" type="button" data-del="${esc(r.id)}" aria-label="${esc(r.n)} 삭제">삭제</button>`}</div>`).join('');}
+$('#rank').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b||!AUTH)return;const u=b.dataset.del;
+  if(!confirm(`${u}님을 친구 목록에서 지울까요?`))return;
+  try{await rpc('nn_remove_friend',{p_token:AUTH.token,p_username:u});await sync();}catch(e){toast(errText(e));}};
 function drawThemeTable(){const fr=friendList().slice(0,4);const ids=[...new Set([...Object.keys(S.best),...fr.flatMap(([,f])=>Object.keys(f.b))])].filter(id=>!['k2r','r2k','w2m'].includes(id));
   if(!ids.length){$('#themeTable').innerHTML='<p class="note">아직 본 시험이 없어요.</p>';return;}
   const order=id=>{const i=THEMES.findIndex(t=>t.id===id);return i<0?100+id.length:i;};ids.sort((a,b)=>order(a)-order(b)||a.localeCompare(b));
@@ -686,13 +756,17 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textar
 /* ---- 화면 전환 (#course #kana #words #quiz) ---- */
 const VIEWS=['course','kana','words','quiz','stats'];
 function route(){
-  if(location.hash.startsWith('#f=')){const msg=importFriend(location.hash.slice(3));history.replaceState(null,'','#stats');toast(msg);}
   const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'course';
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(v==='course')drawCourse();if(v==='quiz')drawQuiz();if(v==='kana')focusK(cur,false);if(v==='words')drawCard();if(v==='stats')drawStats();}
 window.addEventListener('hashchange',route);
 stats();route();
+$('#gNiggy').innerHTML=niggy();
+{const hi=sessionStorage.getItem('nn-hello');if(hi){sessionStorage.removeItem('nn-hello');toast(hi);}}
+if(ONLINE&&!AUTH&&!sessionStorage.getItem('nn-skip'))showGate();
+if(AUTH)sync();
+addEventListener('online',()=>sync());
 
 /* ---- 버전 표시 + 오프라인 캐시 (공개 주소에서 열 때만) ---- */
 $('#ver').textContent=' · 버전 '+D.version;

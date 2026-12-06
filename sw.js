@@ -3,7 +3,7 @@
 importScripts('data.js');
 const D = self.NN_DATA;
 const CACHE = 'nihongo-' + D.version;
-const FRESH = ['./', 'data.js'];
+const FRESH = ['./', 'data.js', 'config.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FRESH.concat(D.audio))).then(() => self.skipWaiting()));
@@ -18,9 +18,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('.html');
-  const isData = url.pathname.endsWith('/data.js');
-  if (isPage || isData) {
-    const key = isPage ? './' : 'data.js';
+  const js = /\/(data|config)\.js$/.exec(url.pathname);
+  if (isPage || js) {
+    const key = isPage ? './' : js[1] + '.js';
     e.respondWith(fetch(req, { cache: 'no-store' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
       return res;
